@@ -177,6 +177,67 @@ function addWarriorSilhouette(holder,spec){
     addMesh(holder,new THREE.BoxGeometry(.28,.08,.1),edge,[.48,.75,.22]);
   }
 }
+function addSignatureHeroKit(holder,spec){
+  const steel=material(spec.armour||0xb7c0c5,.3,.78),dark=material(0x252d33,.72,.12),gold=material(0xd0ad63,.28,.72),leather=material(0x493329,.82),cloth=material(spec.cloth||0x762638,.74);
+  // Layered, class-specific plate, leather and heraldic cloth. These are authored as a hero-only kit.
+  addMesh(holder,new THREE.BoxGeometry(.72,.16,.5),dark,[0,1.43,.1]);
+  for(const side of [-1,1]){
+    const pauldron=addMesh(holder,new THREE.SphereGeometry(.25,16,12),steel,[side*.43,1.48,.08],[1,.62,1.12]);
+    pauldron.rotation.z=side*-.12;
+    addMesh(holder,new THREE.BoxGeometry(.17,.34,.22),steel,[side*.42,1.12,.12]);
+    addMesh(holder,new THREE.BoxGeometry(.22,.28,.2),dark,[side*.22,.62,.08]);
+    addMesh(holder,new THREE.BoxGeometry(.19,.42,.22),steel,[side*.2,.34,.1]);
+    addMesh(holder,new THREE.BoxGeometry(.22,.1,.24),gold,[side*.2,.13,.1]);
+  }
+  addMesh(holder,new THREE.BoxGeometry(.54,.12,.16),gold,[0,1.27,.34]);
+  addMesh(holder,new THREE.BoxGeometry(.16,.42,.08),gold,[0,1.08,.37]);
+  addMesh(holder,new THREE.BoxGeometry(.66,.12,.28),leather,[0,.83,.08]);
+  for(let i=-1;i<=1;i++){
+    const tasset=addMesh(holder,new THREE.BoxGeometry(.18,.38,.08),spec.heroId==='dongkong'?steel:cloth,[i*.22,.63,.25]);
+    tasset.rotation.z=i*.1;
+    addMesh(holder,new THREE.BoxGeometry(.19,.055,.1),gold,[i*.22,.44,.3]);
+  }
+  // Signature class equipment and heraldry.
+  if(spec.heroId==='mibu'){
+    // Crimson cavalry lancer: closed visor, long war-lance, and horse-side heraldic plate.
+    addMesh(holder,new THREE.BoxGeometry(.34,.16,.32),steel,[0,1.78,.06]);
+    addMesh(holder,new THREE.ConeGeometry(.09,.34,8),gold,[0,1.99,.06]);
+    const lance=addMesh(holder,new THREE.CylinderGeometry(.035,.05,2.05,9),material(0x68452c),[.58,1.48,.2]);
+    lance.rotation.z=-.16;
+    addMesh(holder,new THREE.ConeGeometry(.105,.34,8),steel,[.75,2.55,.2]);
+    addMesh(holder,new THREE.BoxGeometry(.34,.44,.09),cloth,[-.45,1.14,.2]);
+    addMesh(holder,new THREE.BoxGeometry(.08,.36,.11),gold,[-.45,1.14,.26]);
+  }else if(spec.heroId==='dongkong'){
+    // Northern bulwark: broad tower shield, layered gorget and heavy longsword.
+    addMesh(holder,new THREE.BoxGeometry(.46,.5,.13),steel,[-.56,1.02,.28]);
+    addMesh(holder,new THREE.BoxGeometry(.08,.42,.04),gold,[-.56,1.02,.36]);
+    addMesh(holder,new THREE.BoxGeometry(.34,.07,.04),gold,[-.56,1.02,.36]);
+    const sword=addMesh(holder,new THREE.BoxGeometry(.09,.94,.06),steel,[.57,1.18,.2]);
+    sword.rotation.z=-.1;
+    addMesh(holder,new THREE.BoxGeometry(.36,.09,.1),gold,[.57,.71,.2]);
+    addMesh(holder,new THREE.CylinderGeometry(.065,.065,.22,8),leather,[.57,.55,.2]);
+    addMesh(holder,new THREE.BoxGeometry(.58,.18,.14),steel,[0,1.58,.18]);
+  }else{
+    // Kondar the Greywind: layered scout leathers, hood, recurved bow and high quiver.
+    addMesh(holder,new THREE.SphereGeometry(.31,16,12),cloth,[0,1.86,-.02],[1,1.05,1]);
+    addMesh(holder,new THREE.BoxGeometry(.4,.12,.34),steel,[0,1.69,.12]);
+    const bow=new THREE.Group();
+    const arc=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,24,Math.PI),material(0x79502d));
+    arc.rotation.z=Math.PI/2;bow.add(arc);
+    const string=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.92,6),material(0xe5d8b7));
+    string.position.x=.46;string.rotation.z=Math.PI/2;bow.add(string);
+    bow.position.set(.58,1.2,.32);holder.add(bow);
+    addMesh(holder,new THREE.CylinderGeometry(.12,.15,.62,10),leather,[-.38,1.26,-.2]);
+    for(let i=0;i<5;i++){
+      const shaft=addMesh(holder,new THREE.CylinderGeometry(.012,.012,.52,5),material(0xe1d3b2),[-.49+i*.05,1.65,-.2]);
+      shaft.rotation.z=-.08;
+    }
+    addMesh(holder,new THREE.BoxGeometry(.12,.38,.12),gold,[.36,.78,.22]);
+  }
+  // Unique faction medallion, shoulder studs and cloak clasp.
+  for(const side of [-1,1])addMesh(holder,new THREE.SphereGeometry(.055,10,8),gold,[side*.43,1.5,.29]);
+  addMesh(holder,new THREE.SphereGeometry(.095,12,10),gold,[0,1.48,.39]);
+}
 async function buildCharacter(lib, spec) {
   const c=await Character.create(lib,{parts:{top:'top_tunic',bottom:'bottom_trousers',boots:'boots_tall',hair:'hair_short'},colors:{shirt:spec.shirt,trousers:spec.trousers,linen:spec.trim,boots:'#3a2d27',belt:'#6b4a30'}});
   c.setHeight(spec.hero?2.0:1.72);
@@ -208,20 +269,20 @@ async function start() {
   const wolf=makeWolf(scene);
   const mounts=[];
   function addMount(x,z,scale=.9){const m=makeWarhorse(scene);m.position.set(x,0,z);m.scale.setScalar(scale);mounts.push(m);return mounts.length-1;}
-  for(const x of [-4.2,0,4.2])addMount(x,1.55,.9);
+  addMount(-4.2,1.55,.9);
   let lib,chars=[],arrows=[],huntStart=0,mode='idle',last=performance.now(),raf=0,drag=false,lastX=0,lastY=0,targetZ=-1;
   const base=ASSET_BASE;
   try {
     const catalog=await catalogFromFiles(base); lib=new Library(catalog);
     const specs=[];
     const troopLanes=[
-      {type:'Cavalry',center:-4.2,heroShirt:'#7f2633',troopShirt:'#963b36',trousers:'#343744',trim:'#d5b66d'},
-      {type:'Infantry',center:0,heroShirt:'#8b6a32',troopShirt:'#a17a3e',trousers:'#343744',trim:'#d8bd7b'},
-      {type:'Archers',center:4.2,heroShirt:'#315a83',troopShirt:'#376d91',trousers:'#303744',trim:'#a9c5d6'}
+      {type:'Cavalry',heroId:'mibu',heroName:'Mibu',title:'The Crimson Lance',center:-4.2,heroShirt:'#7f2633',troopShirt:'#963b36',trousers:'#343744',trim:'#d5b66d',armour:0x9ca8ad,cloth:0x8f2334},
+      {type:'Infantry',heroId:'dongkong',heroName:'Dongkong',title:'The Iron Bastion',center:0,heroShirt:'#8b6a32',troopShirt:'#a17a3e',trousers:'#343744',trim:'#d8bd7b',armour:0xb2b9bd,cloth:0x6d7479},
+      {type:'Archers',heroId:'kondar',heroName:'Kondar',title:'The Greywind',center:4.2,heroShirt:'#315a83',troopShirt:'#376d91',trousers:'#303744',trim:'#a9c5d6',armour:0x718d9b,cloth:0x284c68}
     ];
     for(let lane=0;lane<troopLanes.length;lane++){
       const group=troopLanes[lane];
-      specs.push({hero:true,commander:true,troopType:group.type,shirt:group.heroShirt,trousers:'#303744',trim:group.trim,archer:lane===2,mountIndex:lane,position:[group.center,1.8,1.55]});
+      specs.push({hero:true,commander:true,heroId:group.heroId,heroName:group.heroName,heroTitle:group.title,armour:group.armour,cloth:group.cloth,troopType:group.type,shirt:group.heroShirt,trousers:'#303744',trim:group.trim,archer:lane===2,mountIndex:lane===0?0:undefined,position:[group.center,lane===0?1.8:0,1.55]});
       for(let n=0;n<6;n++){
         const x=group.center+((n%3)-1)*.9,z=-2.15-Math.floor(n/3)*1.8;
         const troop={troopType:group.type,shirt:group.troopShirt,trousers:group.trousers,trim:group.trim,archer:lane===2,position:[x,0,z]};
@@ -244,7 +305,7 @@ async function start() {
   function setStatus(s){const n=document.getElementById('hunt-status');if(n)n.textContent=s;}
   function setView(v){if(v==='castle'){camera.position.set(7,8,3);camera.lookAt(-1.5,2,-10)}else if(v==='battle'){camera.position.set(0,13,25);camera.lookAt(0,1.2,3.2)}else{camera.position.set(0,12,24);camera.lookAt(0,1.2,-.2)}}
   document.querySelectorAll('[data-3d-view]').forEach(b=>b.onclick=()=>setView(b.dataset['3dView']==='reset'?'reset':b.dataset['3dView']));
-  document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('Three mounted champions lead the red cavalry, gold infantry and blue archer corps.');});
+  document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('Mibu leads the crimson cavalry; Dongkong holds the centre with the Iron Bastion; Kondar commands the Greywind archers.');});
   renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;});
   window.addEventListener('pointerup',()=>drag=false);
   window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;camera.position.x=THREE.MathUtils.clamp(camera.position.x-dx*.018,-18,18);camera.position.y=THREE.MathUtils.clamp(camera.position.y-dy*.014,3,15);camera.lookAt(0,1,1.8);});
