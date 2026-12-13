@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Library, Character, catalogFromFiles } from 'https://cdn.jsdelivr.net/gh/NoLimitNexus/game-models@main/character.js';
+import { loadProductionArchive, createProductionCharacter } from './production-assets.js';
 
 const ASSET_BASE = 'https://cdn.jsdelivr.net/gh/NoLimitNexus/game-models@main/';
 let active = null;
@@ -239,6 +240,10 @@ function addSignatureHeroKit(holder,spec){
   addMesh(holder,new THREE.SphereGeometry(.095,12,10),gold,[0,1.48,.39]);
 }
 async function buildCharacter(lib, spec) {
+  if(spec.productionKey){
+    try{return await createProductionCharacter(spec.productionKey,{height:spec.hero?2.0:1.72,position:spec.position,rotationY:Math.PI});}
+    catch(error){console.warn('Production model unavailable; using prototype fallback:',spec.productionKey,error);}
+  }
   const c=await Character.create(lib,{parts:{top:'top_tunic',bottom:'bottom_trousers',boots:'boots_tall',hair:'hair_short'},colors:{shirt:spec.shirt,trousers:spec.trousers,linen:spec.trim,boots:'#3a2d27',belt:'#6b4a30'}});
   c.setHeight(spec.hero?2.0:1.72);
   if(!spec.hero){if(spec.archer)addBow(c); else addGear(c,false,spec.trim);}
@@ -267,6 +272,13 @@ async function start() {
   for(let i=0;i<16;i++){makeTree(scene,-13+(i%4)*2.1,-5+Math.floor(i/4)*5,.8+(i%3)*.12);makeTree(scene,8+(i%4)*1.8,-8+Math.floor(i/4)*5,.9);}
   for(let i=0;i<8;i++)addMesh(scene,new THREE.SphereGeometry(.5,8,6),material(0x818a78),[-10+(i%4)*5,.2,5+Math.floor(i/4)*3],[1,.4,.8]);
   const wolf=makeWolf(scene);
+  let productionAssetsAvailable=false;
+  try{
+    const archive=await loadProductionArchive();
+    const required=['characters/mibu-mounted.glb','characters/dongkong.glb','characters/kondar.glb','troops/cavalry.glb','troops/infantry.glb','troops/archer.glb'];
+    productionAssetsAvailable=required.every(path=>archive.has(path));
+    if(!productionAssetsAvailable)console.info('Production archive found, but the complete Northern Host model set is not present yet.');
+  }catch(error){console.info('Packed production assets not installed yet; prototype fallback remains active.',error);}
   const mounts=[];
   function addMount(x,z,scale=.9){const m=makeWarhorse(scene);m.position.set(x,0,z);m.scale.setScalar(scale);mounts.push(m);return mounts.length-1;}
   addMount(-4.2,1.55,.9);
@@ -276,17 +288,17 @@ async function start() {
     const catalog=await catalogFromFiles(base); lib=new Library(catalog);
     const specs=[];
     const troopLanes=[
-      {type:'Cavalry',heroId:'mibu',heroName:'Mibu',title:'The Crimson Lance',center:-4.2,heroShirt:'#7f2633',troopShirt:'#963b36',trousers:'#343744',trim:'#d5b66d',armour:0x9ca8ad,cloth:0x8f2334},
-      {type:'Infantry',heroId:'dongkong',heroName:'Dongkong',title:'The Iron Bastion',center:0,heroShirt:'#8b6a32',troopShirt:'#a17a3e',trousers:'#343744',trim:'#d8bd7b',armour:0xb2b9bd,cloth:0x6d7479},
-      {type:'Archers',heroId:'kondar',heroName:'Kondar',title:'The Greywind',center:4.2,heroShirt:'#315a83',troopShirt:'#376d91',trousers:'#303744',trim:'#a9c5d6',armour:0x718d9b,cloth:0x284c68}
+      {type:'Cavalry',heroId:'mibu',heroName:'Mibu',title:'The Crimson Lance',heroKey:'characters/mibu-mounted.glb',troopKey:'troops/cavalry.glb',center:-4.2,heroShirt:'#7f2633',troopShirt:'#963b36',trousers:'#343744',trim:'#d5b66d',armour:0x9ca8ad,cloth:0x8f2334},
+      {type:'Infantry',heroId:'dongkong',heroName:'Dongkong',title:'The Iron Bastion',heroKey:'characters/dongkong.glb',troopKey:'troops/infantry.glb',center:0,heroShirt:'#8b6a32',troopShirt:'#a17a3e',trousers:'#343744',trim:'#d8bd7b',armour:0xb2b9bd,cloth:0x6d7479},
+      {type:'Archers',heroId:'kondar',heroName:'Kondar',title:'The Greywind',heroKey:'characters/kondar.glb',troopKey:'troops/archer.glb',center:4.2,heroShirt:'#315a83',troopShirt:'#376d91',trousers:'#303744',trim:'#a9c5d6',armour:0x718d9b,cloth:0x284c68}
     ];
     for(let lane=0;lane<troopLanes.length;lane++){
       const group=troopLanes[lane];
-      specs.push({hero:true,commander:true,heroId:group.heroId,heroName:group.heroName,heroTitle:group.title,armour:group.armour,cloth:group.cloth,troopType:group.type,shirt:group.heroShirt,trousers:'#303744',trim:group.trim,archer:lane===2,mountIndex:lane===0?0:undefined,position:[group.center,lane===0?1.8:0,1.55]});
+      specs.push({hero:true,commander:true,heroId:group.heroId,heroName:group.heroName,heroTitle:group.title,productionKey:productionAssetsAvailable?group.heroKey:undefined,armour:group.armour,cloth:group.cloth,troopType:group.type,shirt:group.heroShirt,trousers:'#303744',trim:group.trim,archer:lane===2,mountIndex:!productionAssetsAvailable&&lane===0?0:undefined,position:[group.center,!productionAssetsAvailable&&lane===0?1.8:0,1.55]});
       for(let n=0;n<6;n++){
         const x=group.center+((n%3)-1)*.9,z=-2.15-Math.floor(n/3)*1.8;
-        const troop={troopType:group.type,shirt:group.troopShirt,trousers:group.trousers,trim:group.trim,archer:lane===2,position:[x,0,z]};
-        if(lane===0){troop.mountIndex=mounts.length;addMount(x,z,.62);troop.position[1]=1.42;}
+        const troop={troopType:group.type,productionKey:productionAssetsAvailable?group.troopKey:undefined,shirt:group.troopShirt,trousers:group.trousers,trim:group.trim,archer:lane===2,position:[x,0,z]};
+        if(lane===0&&!productionAssetsAvailable){troop.mountIndex=mounts.length;addMount(x,z,.62);troop.position[1]=1.42;}
         specs.push(troop);
       }
     }
