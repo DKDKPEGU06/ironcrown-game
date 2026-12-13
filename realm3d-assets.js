@@ -168,25 +168,26 @@ async function start() {
   makeCastle(scene);
   for(let i=0;i<16;i++){makeTree(scene,-13+(i%4)*2.1,-5+Math.floor(i/4)*5,.8+(i%3)*.12);makeTree(scene,8+(i%4)*1.8,-8+Math.floor(i/4)*5,.9);}
   for(let i=0;i<8;i++)addMesh(scene,new THREE.SphereGeometry(.5,8,6),material(0x818a78),[-10+(i%4)*5,.2,5+Math.floor(i/4)*3],[1,.4,.8]);
-  const wolf=makeWolf(scene);const warhorse=makeWarhorse(scene);
+  const wolf=makeWolf(scene);const mountTemplate=makeWarhorse(scene);scene.remove(mountTemplate);
+  const mountXs=[-5.1,-3.9,-2.7,-1.1,0,1.1,2.7,3.9,5.1];
+  const mounts=mountXs.map(x=>{const m=mountTemplate.clone(true);m.position.set(x,0,1.65);m.scale.setScalar(.78);scene.add(m);m.userData={legs:mountTemplate.userData.legs.map((leg)=>m.getObjectById(leg.id)).filter(Boolean),tail:m.getObjectById(mountTemplate.userData.tail.id)};return m;});
   let lib,chars=[],arrows=[],huntStart=0,mode='idle',last=performance.now(),raf=0,drag=false,lastX=0,lastY=0,targetZ=-1;
   const base=ASSET_BASE;
   try {
     const catalog=await catalogFromFiles(base); lib=new Library(catalog);
-    const specs=[
-      {hero:true,commander:true,shirt:'#7f2633',trousers:'#303744',trim:'#e1bd70',position:[0,1.2,1.55]},
-      {hero:true,shirt:'#263f65',trousers:'#303744',trim:'#c5a75e',position:[-1.85,0,-.75]},
-      {hero:true,shirt:'#31543e',trousers:'#303744',trim:'#c5a75e',position:[1.85,0,-.75]},
-      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-3,0,-3.0]},
-      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-1.5,0,-3.25]},
-      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[0,0,-3.35]},
-      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[1.5,0,-3.25]},
-      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[3,0,-3.0]},
-      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[-2.1,0,-6.0]},
-      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[0,0,-6.25]},
-      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[2.1,0,-6.0]}
+    const specs=[];
+    const troopLanes=[
+      {type:'Cavalry',center:-4.0,heroShirts:['#7f2633','#263f65','#31543e'],troopShirt:'#7f2633',trousers:'#303744',trim:'#d5b66d'},
+      {type:'Infantry',center:0,heroShirts:['#8b5b2e','#6b3445','#394d70'],troopShirt:'#8b5b2e',trousers:'#303744',trim:'#c5a75e'},
+      {type:'Archers',center:4.0,heroShirts:['#315a83','#31543e','#6b3445'],troopShirt:'#315a83',trousers:'#303744',trim:'#d4c18c'}
     ];
+    for(let lane=0;lane<troopLanes.length;lane++){
+      const group=troopLanes[lane],xs=[group.center-1.1,group.center,group.center+1.1];
+      for(let h=0;h<3;h++)specs.push({hero:true,commander:lane===0&&h===1,archer:lane===2,shirt:group.heroShirts[h],trousers:'#303744',trim:group.trim,mountIndex:lane*3+h,position:[xs[h],1.2,1.65]});
+      for(let n=0;n<6;n++)specs.push({shirt:group.troopShirt,trousers:group.trousers,trim:group.trim,archer:lane===2,position:[group.center+((n%3)-1)*.82,0,-2.5-Math.floor(n/3)*1.75]});
+    }
     for(const spec of specs){const c=await buildCharacter(lib,spec);scene.add(c.holder);chars.push({c,spec,home:c.holder.position.clone()});}
+    for(let i=0;i<chars.length;i++)if(chars[i].spec.hero)chars[i].c.holder.scale.setScalar(.82);
     const clips=await lib.clips();const names=[...clips.keys()];
     const find=(re)=>names.find(n=>re.test(n));
     const walk=find(/walk|jog/i)||'Walking_A', run=find(/run|sprint/i), melee=find(/sword|slash|melee|attack/i), ranged=find(/bow|archer|ranged|shoot/i), cheer=find(/cheer|victory|celebrat/i);
@@ -210,14 +211,14 @@ async function start() {
   function tick(now){if(!document.getElementById('realm3d-stage')){renderer.dispose();for(const x of chars)x.c.dispose();return;}
     raf=requestAnimationFrame(tick);const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
     for(let i=0;i<chars.length;i++){const item=chars[i];item.c.update(dt);
-      if(mode==='march'){const p=Math.min(1,(t-huntStart)/6);item.c.holder.position.z=item.home.z+p*(i<3?3.0:2.0);if(i===0)warhorse.position.z=1.55+p*3.0;item.c.holder.position.x=item.home.x+Math.sin(t*5+i)*.035;}
-      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(i<3?3.0:2.0);if(i===0)warhorse.position.z=4.55;item.c.holder.rotation.y=Math.sin(t*7+i)*.12;}
-      else if(mode==='victory'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);if(i===0)warhorse.position.z=6.55;}
+      if(mode==='march'){const p=Math.min(1,(t-huntStart)/6);item.c.holder.position.z=item.home.z+p*(i<3?3.0:2.0);if(item.spec.hero){const m=mounts[item.spec.mountIndex];m.position.z=1.65+p*3.0;}item.c.holder.position.x=item.home.x+Math.sin(t*5+i)*.035;}
+      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(i<3?3.0:2.0);if(item.spec.hero)mounts[item.spec.mountIndex].position.z=4.65;item.c.holder.rotation.y=Math.sin(t*7+i)*.12;}
+      else if(mode==='victory'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);if(item.spec.hero)mounts[item.spec.mountIndex].position.z=6.65;}
     }
     const elapsed=t-huntStart;
     if(mode==='march'&&elapsed>6){mode='fight';setStatus('The wolf attacks! Infantry engage while archers release volleys.');for(let i=0;i<chars.length;i++){const item=chars[i];const clip=i>=7?window.__ironAnimNames.ranged:window.__ironAnimNames.melee;item.c.playClip(clip||'Hit_A',{once:true,restart:true}).catch(()=>{});}}
     if(mode==='fight'){
-      warhorse.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*8+i*Math.PI)*.18);warhorse.userData.tail.rotation.x=Math.sin(t*3)*.12;
+      for(const mount of mounts){mount.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*8+i*Math.PI)*.18);mount.userData.tail.rotation.x=Math.sin(t*3)*.12;}
       wolf.position.z=8.4-(elapsed>7?Math.min(1.1,(elapsed-7)*.6):0);
       wolf.rotation.x=Math.sin(t*8)*.06;wolf.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*9+i*Math.PI)*.24);
       wolf.userData.tail.rotation.x=-.9+Math.sin(t*4)*.16;
@@ -226,7 +227,7 @@ async function start() {
       if(elapsed>10){mode='victory';setStatus('Victory! The wolf retreats. The heroes raise their weapons over the frontier.');for(const item of chars.slice(0,3))item.c.playClip(window.__ironAnimNames.cheer||'Cheering',{once:true,restart:true}).catch(()=>{});}
     }
     if(mode==='victory'&&elapsed>14){mode='idle';setStatus('Mission demonstration complete. Tap Play monster hunt to replay.');}
-    if(mode==='idle'){warhorse.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*1.5+i*Math.PI)*.025);warhorse.userData.tail.rotation.x=Math.sin(t*1.2)*.08;wolf.position.x=Math.sin(t*.7)*.22;wolf.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*1.8+i)*.025);}
+    if(mode==='idle'){for(const mount of mounts){mount.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*1.5+i*Math.PI)*.025);mount.userData.tail.rotation.x=Math.sin(t*1.2)*.08;}wolf.position.x=Math.sin(t*.7)*.22;wolf.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*1.8+i)*.025);}
     renderer.render(scene,camera);
   }
   setView('reset');last=performance.now();raf=requestAnimationFrame(tick);
