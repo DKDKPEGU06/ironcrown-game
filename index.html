@@ -44,6 +44,7 @@ if(!Number.isFinite(s.energyAt))s.energyAt=Date.now();
 if(!s.energyRefill){s.energy=Math.min(5,s.energy+5);s.energyRefill=true;s.energyAt=Date.now();}
 function refreshEnergy(){let now=Date.now(),elapsed=Math.floor((now-(s.energyAt||now))/180000);if(elapsed>0){s.energy=Math.min(5,(s.energy||0)+elapsed);s.energyAt=(s.energyAt||now)+elapsed*180000;if(s.energy>=5)s.energyAt=now;localStorage.setItem('ironcrown-save',JSON.stringify(s));}}
 refreshEnergy();
+if(!s.testingEnergyRefill1){s.energy=5;s.energyAt=Date.now();s.testingEnergyRefill1=true;localStorage.setItem('ironcrown-save',JSON.stringify(s));}
 let page='kingdom';
 let selectedBuilding='castle';
 const defs={castle:{name:'Royal Castle',icon:'🏰',desc:'The seat of your power. Its level determines the growth of your realm.',base:{wood:220,stone:180,gold:100}},barracks:{name:'Barracks',icon:'⚔️',desc:'Train infantry and prepare your troops for battle.',base:{wood:130,stone:90,gold:50}},farm:{name:'Farm',icon:'🌾',desc:'Feeds your people and keeps your army supplied.',base:{wood:90,stone:45,gold:25}},lumber:{name:'Lumber Mill',icon:'🪵',desc:'Turns the forests into building materials.',base:{wood:90,stone:45,gold:25}},quarry:{name:'Stone Quarry',icon:'⛰️',desc:'Extracts stone for walls and fortifications.',base:{wood:90,stone:45,gold:25}},mine:{name:'Gold Mine',icon:'🪙',desc:'Produces gold to fund your growing kingdom.',base:{wood:90,stone:45,gold:25}}};
