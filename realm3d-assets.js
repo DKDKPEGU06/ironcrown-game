@@ -120,7 +120,7 @@ async function start() {
   const sun=new THREE.DirectionalLight(0xffe1b5,2.4);sun.position.set(-9,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
   const camera=new THREE.PerspectiveCamera(46,host.clientWidth/500,.1,110);camera.position.set(8.5,7.2,17.5);camera.lookAt(0,1.05,1.7);
   const ground=addMesh(scene,new THREE.PlaneGeometry(38,38),material(0x66805b),[0,-.08,0]);ground.rotation.x=-Math.PI/2;
-  addMesh(scene,new THREE.PlaneGeometry(4,32),material(0xb7a27d),[0,-.045,-1]); 
+  const road=addMesh(scene,new THREE.PlaneGeometry(4,32),material(0xb7a27d),[0,-.045,-1]); road.rotation.x=-Math.PI/2; 
   makeCastle(scene);
   for(let i=0;i<16;i++){makeTree(scene,-13+(i%4)*2.1,-5+Math.floor(i/4)*5,.8+(i%3)*.12);makeTree(scene,8+(i%4)*1.8,-8+Math.floor(i/4)*5,.9);}
   for(let i=0;i<8;i++)addMesh(scene,new THREE.SphereGeometry(.5,8,6),material(0x818a78),[-10+(i%4)*5,.2,5+Math.floor(i/4)*3],[1,.4,.8]);
