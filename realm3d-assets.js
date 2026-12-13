@@ -168,9 +168,9 @@ async function start() {
   makeCastle(scene);
   for(let i=0;i<16;i++){makeTree(scene,-13+(i%4)*2.1,-5+Math.floor(i/4)*5,.8+(i%3)*.12);makeTree(scene,8+(i%4)*1.8,-8+Math.floor(i/4)*5,.9);}
   for(let i=0;i<8;i++)addMesh(scene,new THREE.SphereGeometry(.5,8,6),material(0x818a78),[-10+(i%4)*5,.2,5+Math.floor(i/4)*3],[1,.4,.8]);
-  const wolf=makeWolf(scene);const mountTemplate=makeWarhorse(scene);scene.remove(mountTemplate);
+  const wolf=makeWolf(scene);
   const mountXs=[-5.1,-3.9,-2.7,-1.1,0,1.1,2.7,3.9,5.1];
-  const mounts=mountXs.map(x=>{const m=mountTemplate.clone(true);m.position.set(x,0,1.65);m.scale.setScalar(.78);scene.add(m);m.userData={legs:mountTemplate.userData.legs.map((leg)=>m.getObjectById(leg.id)).filter(Boolean),tail:m.getObjectById(mountTemplate.userData.tail.id)};return m;});
+  const mounts=mountXs.map(x=>{const m=makeWarhorse(scene);m.position.set(x,0,1.65);m.scale.setScalar(.78);return m;});
   let lib,chars=[],arrows=[],huntStart=0,mode='idle',last=performance.now(),raf=0,drag=false,lastX=0,lastY=0,targetZ=-1;
   const base=ASSET_BASE;
   try {
