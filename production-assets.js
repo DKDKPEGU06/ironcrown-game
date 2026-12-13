@@ -1,39 +1,83 @@
-// Production asset archive loader for IRONCROWN.
-// The packed ZIP is fetched as one file and decoded in memory; individual GLBs
-// are never published as a loose directory in the public source repository.
+// Runtime loader for IRONCROWN's packed, licensed production assets.
+// Source GLBs stay in a private asset vault. The public build receives one .icpak archive.
+import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { unzipSync } from 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js';
 
-let archivePromise = null;
-const gltfLoader = new GLTFLoader();
+let archivePromise=null;
+const gltfLoader=new GLTFLoader();
+const templates=new Map();
 
-export async function loadProductionArchive(url = './assets/ironcrown-assets.icpak') {
-  if (!archivePromise) {
-    archivePromise = (async () => {
-      const response = await fetch(url, { cache: 'force-cache' });
-      if (!response.ok) throw new Error('Production asset archive unavailable (' + response.status + ').');
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      const files = unzipSync(bytes);
-      const normalized = new Map();
-      for (const [path, data] of Object.entries(files)) {
-        if (!path.endsWith('/')) normalized.set(path.replace(/^\\.\\//, ''), data);
-      }
-      return normalized;
-    })().catch(error => { archivePromise = null; throw error; });
+export async function loadProductionArchive(url='./assets/ironcrown-assets.icpak'){
+  if(!archivePromise){
+    archivePromise=(async()=>{
+      const response=await fetch(url,{cache:'force-cache'});
+      if(!response.ok)throw new Error('Production asset archive unavailable ('+response.status+').');
+      const files=unzipSync(new Uint8Array(await response.arrayBuffer()));
+      const map=new Map();
+      for(const [path,data] of Object.entries(files))if(!path.endsWith('/'))map.set(path.replace(/^\.\//,''),data);
+      return map;
+    })().catch(error=>{archivePromise=null;throw error;});
   }
   return archivePromise;
 }
 
-export async function loadProductionGLTF(path) {
-  const archive = await loadProductionArchive();
-  const bytes = archive.get(path);
-  if (!bytes) throw new Error('Missing production model: ' + path);
-  return new Promise((resolve, reject) => {
-    // GLB files are self-contained; parse directly from the archive bytes.
-    gltfLoader.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '', resolve, reject);
-  });
+async function loadTemplate(path){
+  if(!templates.has(path)){
+    const task=(async()=>{
+      const archive=await loadProductionArchive();
+      const bytes=archive.get(path);
+      if(!bytes)throw new Error('Missing production model: '+path);
+      return new Promise((resolve,reject)=>gltfLoader.parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'',resolve,reject));
+    })();
+    templates.set(path,task);
+    task.catch(()=>templates.delete(path));
+  }
+  return templates.get(path);
 }
 
-export function clearProductionArchiveCache() {
-  archivePromise = null;
+export async function createProductionCharacter(path,{height=1.8,position=[0,0,0],rotationY=Math.PI}={}){
+  const source=await loadTemplate(path);
+  const root=new THREE.Group();
+  const model=cloneSkinned(source.scene);
+  root.add(model);
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=bounds.getSize(new THREE.Vector3());
+  const baseHeight=Math.max(.001,size.y);
+  const scale=height/baseHeight;
+  model.scale.setScalar(scale);
+  // Centre the feet at ground level after applying the source model's origin.
+  const scaledBounds=new THREE.Box3().setFromObject(model);
+  model.position.y-=scaledBounds.min.y;
+  model.rotation.y=rotationY;
+  root.position.set(...position);
+  const mixer=new THREE.AnimationMixer(model);
+  let current=null;
+  const clips=source.animations||[];
+  const pick=(pattern)=>clips.find(clip=>pattern.test(clip.name));
+  const playClip=(pattern,{once=false,restart=true,speed=1}={})=>{
+    const clip=typeof pattern==='string'?clips.find(x=>x.name===pattern):pick(pattern);
+    if(!clip)return Promise.reject(new Error('No matching animation clip in '+path));
+    const action=mixer.clipAction(clip);
+    if(current&&current!==action)current.fadeOut(.12);
+    if(restart)action.reset();
+    action.enabled=true;action.timeScale=speed;action.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);
+    action.clampWhenFinished=once;action.fadeIn(.12).play();current=action;
+    return Promise.resolve(action);
+  };
+  return {
+    holder:root,
+    clips:clips.map(x=>x.name),
+    setHeight(next){const factor=next/baseHeight;model.scale.setScalar(factor);const b=new THREE.Box3().setFromObject(model);model.position.y-=b.min.y;},
+    playClip,
+    update(dt){mixer.update(dt);},
+    dispose(){mixer.stopAllAction();root.removeFromParent();}
+  };
 }
+
+export async function createProductionMount(path,{position=[0,0,0],height=2.6}={}){
+  return createProductionCharacter(path,{height,position,rotationY:Math.PI});
+}
+
+export function clearProductionAssetCache(){archivePromise=null;templates.clear();}
