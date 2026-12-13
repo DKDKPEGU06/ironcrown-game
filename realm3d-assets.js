@@ -15,27 +15,32 @@ function addMesh(parent, geometry, mat, pos, scale) {
   m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
 }
 function makeCastle(scene) {
-  const castle=new THREE.Group(); scene.add(castle);
-  const stone=material(0x8c918a), pale=material(0xb5b6a8), roof=material(0x8f3430,.72), dark=material(0x342f2a), gold=material(0xd4b56e,.4,.55);
-  addMesh(castle,new THREE.BoxGeometry(8,2.2,5),stone,[0,1.1,-12]);
-  addMesh(castle,new THREE.BoxGeometry(5.5,1.3,4),pale,[0,2.85,-12]);
-  for(const x of [-3.4,3.4]) for(const z of [-14,-10]) {
-    addMesh(castle,new THREE.BoxGeometry(1.45,4.4,1.45),stone,[x,2.2,z]);
-    addMesh(castle,new THREE.ConeGeometry(1.12,1.5,4),roof,[x,5.05,z]);
+  const castle=new THREE.Group();scene.add(castle);
+  const stone=material(0x78827d),ash=material(0xaab0a4),roof=material(0x344650,.7),dark=material(0x29332f),gold=material(0xc9a75f,.35,.6);
+  addMesh(castle,new THREE.BoxGeometry(10,.55,6),dark,[0,.28,-12]);
+  addMesh(castle,new THREE.BoxGeometry(9.5,3.2,5.5),stone,[0,1.9,-12]);
+  addMesh(castle,new THREE.BoxGeometry(9.8,.28,5.8),ash,[0,3.55,-12]);
+  for(const x of [-4,4])for(const z of [-14.2,-9.8]){
+    addMesh(castle,new THREE.BoxGeometry(1.8,5.2,1.8),ash,[x,2.8,z]);
+    addMesh(castle,new THREE.CylinderGeometry(.95,1.08,.8,8),stone,[x,5.4,z]);
+    addMesh(castle,new THREE.ConeGeometry(1.2,2,8),roof,[x,6.75,z]);
+    for(let k=-1;k<=1;k++)addMesh(castle,new THREE.BoxGeometry(.34,.48,.35),ash,[x+k*.55,5.95,z]);
+    addMesh(castle,new THREE.BoxGeometry(.16,.85,.06),dark,[x,2.8,z+.92]);
   }
-  addMesh(castle,new THREE.BoxGeometry(1.65,3.4,1.5),pale,[0,3.4,-14.0]);
-  addMesh(castle,new THREE.ConeGeometry(1.2,1.6,4),roof,[0,5.85,-14]);
-  addMesh(castle,new THREE.BoxGeometry(1.1,1.7,.16),dark,[0,.85,-9.45]);
-  addMesh(castle,new THREE.BoxGeometry(.12,2.1,.14),gold,[0,7.1,-14]);
-  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.62),material(0x9b2938,.7));
-  flag.position.set(.58,7.05,-14);castle.add(flag);
-  castle.scale.setScalar(.48);
-  castle.position.set(-1.5,0,-2.5);
+  addMesh(castle,new THREE.BoxGeometry(4.2,2.3,3.1),ash,[0,4.65,-13.4]);
+  addMesh(castle,new THREE.ConeGeometry(2.45,2.3,6),roof,[0,6.95,-13.4]);
+  addMesh(castle,new THREE.BoxGeometry(1.55,2.35,.18),dark,[0,1.2,-9.2]);
+  addMesh(castle,new THREE.BoxGeometry(.14,1.25,.08),gold,[0,1.3,-9.08]);
+  for(const x of [-2.8,-1.4,1.4,2.8])addMesh(castle,new THREE.BoxGeometry(.22,.85,.12),dark,[x,2.45,-9.2]);
+  const pole=addMesh(castle,new THREE.CylinderGeometry(.035,.035,2.2,8),gold,[1.5,7.6,-13.4]);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.72),new THREE.MeshStandardMaterial({color:0x8f2939,side:THREE.DoubleSide}));flag.position.set(2.1,7.75,-13.4);castle.add(flag);
+  castle.scale.setScalar(.62);castle.position.set(-1.5,0,-2.5);
 }
 function makeTree(scene,x,z,s=1) {
-  const bark=material(0x65452d),leaf=material(0x315b3e),leaf2=material(0x527849);
-  addMesh(scene,new THREE.CylinderGeometry(.13*s,.2*s,1.15*s,7),bark,[x,.57*s,z]);
-  for(let j=0;j<3;j++) addMesh(scene,new THREE.ConeGeometry((1.0-j*.19)*s,1.65*s,7),j===1?leaf2:leaf,[x,(1.45+j*.65)*s,z]);
+  const bark=material(0x59402d),leaves=[material(0x244c38),material(0x315d43),material(0x54734c)];
+  addMesh(scene,new THREE.CylinderGeometry(.16*s,.25*s,1.5*s,9),bark,[x,.75*s,z]);
+  for(let j=0;j<4;j++)addMesh(scene,new THREE.IcosahedronGeometry((.8-j*.1)*s,1),leaves[j%3],[x,(1.45+j*.45)*s,z],[1,.95,1]);
+  for(let j=0;j<3;j++){const b=addMesh(scene,new THREE.ConeGeometry(.35*s,.8*s,7),leaves[1],[x+(j-1)*.55*s,1.45*s,z]);b.rotation.z=(j-1)*.45;}
 }
 function makeWolf(scene) {
   const wolf=new THREE.Group(); scene.add(wolf);
@@ -116,14 +121,14 @@ async function start() {
   if(active?.dispose)active.dispose();
   host.innerHTML='<div class="realm3d-loading">Loading detailed 3D heroes, armour and animation library…</div>';
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(host.clientWidth,500);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(host.clientWidth,host.clientHeight);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
   host.innerHTML='';host.appendChild(renderer.domElement);
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb4a2);scene.fog=new THREE.Fog(0x9eb4a2,28,58);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb4a2);scene.fog=new THREE.Fog(0x9eb4a2,55,105);
   scene.add(new THREE.HemisphereLight(0xdce9f2,0x42533d,1.15));
   const sun=new THREE.DirectionalLight(0xffe1b5,2.4);sun.position.set(-9,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-  const camera=new THREE.PerspectiveCamera(46,host.clientWidth/500,.1,110);camera.position.set(9.5,8.2,19);camera.lookAt(0,1.05,1.8);
+  const camera=new THREE.PerspectiveCamera(39,host.clientWidth/host.clientHeight,.1,150);camera.position.set(8,7,17);camera.lookAt(0,1.1,1.8);
   const ground=addMesh(scene,new THREE.PlaneGeometry(38,38),material(0x66805b),[0,-.08,0]);ground.rotation.x=-Math.PI/2;
 
   makeCastle(scene);
@@ -158,13 +163,13 @@ async function start() {
     console.error(e);return;
   }
   function setStatus(s){const n=document.getElementById('hunt-status');if(n)n.textContent=s;}
-  function setView(v){if(v==='castle'){camera.position.set(8,10,7);camera.lookAt(0,1,-14)}else if(v==='battle'){camera.position.set(10,7.8,16);camera.lookAt(0,1.1,3.1)}else{camera.position.set(10.5,8.4,20);camera.lookAt(0,1.1,2.1)}}
+  function setView(v){if(v==='castle'){camera.position.set(7,8,3);camera.lookAt(-1.5,2,-10)}else if(v==='battle'){camera.position.set(8,6.5,16);camera.lookAt(0,1.1,4)}else{camera.position.set(8,7,17);camera.lookAt(0,1.1,1.8)}}
   document.querySelectorAll('[data-3d-view]').forEach(b=>b.onclick=()=>setView(b.dataset['3dView']==='reset'?'reset':b.dataset['3dView']));
   document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('The royal host marches from Ironcrown. Three commanders lead the infantry; archers follow.');});
   renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;});
   window.addEventListener('pointerup',()=>drag=false);
-  window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;camera.position.x-=dx*.025;camera.position.y=Math.max(3,camera.position.y-dy*.02);camera.lookAt(0,1,0);});
-  renderer.domElement.addEventListener('wheel',e=>{camera.position.multiplyScalar(e.deltaY>0?1.07:.93);camera.lookAt(0,1,0);});
+  window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;camera.position.x=THREE.MathUtils.clamp(camera.position.x-dx*.018,-18,18);camera.position.y=THREE.MathUtils.clamp(camera.position.y-dy*.014,3,15);camera.lookAt(0,1,1.8);});
+  renderer.domElement.addEventListener('wheel',e=>{camera.position.multiplyScalar(e.deltaY>0?1.045:.955);camera.position.clampLength(12,32);camera.lookAt(0,1,1.8);});
   function shootArrow(from){const g=new THREE.Group(),shaft=material(0x8a633c),tip=material(0xc4cbd0,.3,.65);addMesh(g,new THREE.CylinderGeometry(.025,.025,.72,6),shaft,[0,0,0]);const head=new THREE.Mesh(new THREE.ConeGeometry(.085,.2,6),tip);head.rotation.x=-Math.PI/2;head.position.z=-.42;g.add(head);g.rotation.x=Math.PI/2;g.position.copy(from);scene.add(g);arrows.push({g,start:performance.now()/1000});}
   let lastShot=0;
   function tick(now){if(!document.getElementById('realm3d-stage')){renderer.dispose();for(const x of chars)x.c.dispose();return;}
@@ -189,7 +194,7 @@ async function start() {
     renderer.render(scene,camera);
   }
   setView('reset');last=performance.now();raf=requestAnimationFrame(tick);
-  const resize=()=>{if(!document.getElementById('realm3d-stage'))return;camera.aspect=host.clientWidth/500;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,500);};
+  const resize=()=>{if(!document.getElementById('realm3d-stage'))return;camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight);};
   window.addEventListener('resize',resize);
   active={host,dispose(){cancelAnimationFrame(raf);renderer.dispose();for(const x of chars)x.c.dispose();window.removeEventListener('resize',resize);active=null;}};
 }
