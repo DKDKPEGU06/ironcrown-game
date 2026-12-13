@@ -241,7 +241,7 @@ function addSignatureHeroKit(holder,spec){
 async function buildCharacter(lib, spec) {
   const c=await Character.create(lib,{parts:{top:'top_tunic',bottom:'bottom_trousers',boots:'boots_tall',hair:'hair_short'},colors:{shirt:spec.shirt,trousers:spec.trousers,linen:spec.trim,boots:'#3a2d27',belt:'#6b4a30'}});
   c.setHeight(spec.hero?2.0:1.72);
-  if(spec.archer)addBow(c); else addGear(c,spec.hero,spec.trim);
+  if(!spec.hero){if(spec.archer)addBow(c); else addGear(c,false,spec.trim);}
   addWarriorSilhouette(c.holder,spec);
   if(spec.commander){const capeShape=new THREE.Shape();capeShape.moveTo(-.22,.12);capeShape.lineTo(.22,.12);capeShape.lineTo(.43,-.92);capeShape.lineTo(-.43,-.92);capeShape.closePath();const cape=new THREE.Mesh(new THREE.ShapeGeometry(capeShape),new THREE.MeshStandardMaterial({color:0x8e1f2d,roughness:.78,side:THREE.DoubleSide}));cape.position.set(0,1.38,.19);cape.castShadow=true;c.holder.add(cape);}
   c.holder.position.set(...spec.position); c.holder.rotation.y=0;
