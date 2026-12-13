@@ -15,19 +15,20 @@ function addMesh(parent, geometry, mat, pos, scale) {
   m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
 }
 function makeCastle(scene) {
+  const castle=new THREE.Group(); scene.add(castle);
   const stone=material(0x8c918a), pale=material(0xb5b6a8), roof=material(0x8f3430,.72), dark=material(0x342f2a), gold=material(0xd4b56e,.4,.55);
-  addMesh(scene,new THREE.BoxGeometry(8,2.2,5),stone,[0,1.1,-12]);
-  addMesh(scene,new THREE.BoxGeometry(5.5,1.3,4),pale,[0,2.85,-12]);
+  addMesh(castle,new THREE.BoxGeometry(8,2.2,5),stone,[0,1.1,-12]);
+  addMesh(castle,new THREE.BoxGeometry(5.5,1.3,4),pale,[0,2.85,-12]);
   for(const x of [-3.4,3.4]) for(const z of [-14,-10]) {
-    addMesh(scene,new THREE.BoxGeometry(1.45,4.4,1.45),stone,[x,2.2,z]);
-    addMesh(scene,new THREE.ConeGeometry(1.12,1.5,4),roof,[x,5.05,z]);
+    addMesh(castle,new THREE.BoxGeometry(1.45,4.4,1.45),stone,[x,2.2,z]);
+    addMesh(castle,new THREE.ConeGeometry(1.12,1.5,4),roof,[x,5.05,z]);
   }
-  addMesh(scene,new THREE.BoxGeometry(1.65,3.4,1.5),pale,[0,3.4,-14.0]);
-  addMesh(scene,new THREE.ConeGeometry(1.2,1.6,4),roof,[0,5.85,-14]);
-  addMesh(scene,new THREE.BoxGeometry(1.1,1.7,.16),dark,[0,.85,-9.45]);
-  addMesh(scene,new THREE.BoxGeometry(.12,2.1,.14),gold,[0,7.1,-14]);
+  addMesh(castle,new THREE.BoxGeometry(1.65,3.4,1.5),pale,[0,3.4,-14.0]);
+  addMesh(castle,new THREE.ConeGeometry(1.2,1.6,4),roof,[0,5.85,-14]);
+  addMesh(castle,new THREE.BoxGeometry(1.1,1.7,.16),dark,[0,.85,-9.45]);
+  addMesh(castle,new THREE.BoxGeometry(.12,2.1,.14),gold,[0,7.1,-14]);
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.62),material(0x9b2938,.7));
-  flag.position.set(.58,7.05,-14);scene.add(flag);
+  flag.position.set(.58,7.05,-14);castle.add(flag);
 }
 function makeTree(scene,x,z,s=1) {
   const bark=material(0x65452d),leaf=material(0x315b3e),leaf2=material(0x527849);
@@ -115,7 +116,7 @@ async function start() {
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb4a2);scene.fog=new THREE.Fog(0x9eb4a2,28,58);
   scene.add(new THREE.HemisphereLight(0xdce9f2,0x42533d,1.15));
   const sun=new THREE.DirectionalLight(0xffe1b5,2.4);sun.position.set(-9,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-  const camera=new THREE.PerspectiveCamera(40,host.clientWidth/500,.1,100);camera.position.set(10,10,17);camera.lookAt(0,1,-1);
+  const camera=new THREE.PerspectiveCamera(46,host.clientWidth/500,.1,110);camera.position.set(8.5,7.2,17.5);camera.lookAt(0,1.05,1.7);
   const ground=addMesh(scene,new THREE.PlaneGeometry(38,38),material(0x66805b),[0,-.08,0]);ground.rotation.x=-Math.PI/2;
   addMesh(scene,new THREE.PlaneGeometry(4,32),material(0xb7a27d),[0,-.045,-1]); 
   makeCastle(scene);
@@ -150,7 +151,7 @@ async function start() {
     console.error(e);return;
   }
   function setStatus(s){const n=document.getElementById('hunt-status');if(n)n.textContent=s;}
-  function setView(v){if(v==='castle'){camera.position.set(8,12,8);camera.lookAt(0,1,-11)}else if(v==='battle'){camera.position.set(9,8,13);camera.lookAt(0,1,4)}else{camera.position.set(10,10,17);camera.lookAt(0,1,-1)}}
+  function setView(v){if(v==='castle'){camera.position.set(8,10,7);camera.lookAt(0,1,-14)}else if(v==='battle'){camera.position.set(9,7.2,14.5);camera.lookAt(0,1.05,2.4)}else{camera.position.set(8.5,7.2,17.5);camera.lookAt(0,1.05,1.7)}}
   document.querySelectorAll('[data-3d-view]').forEach(b=>b.onclick=()=>setView(b.dataset['3dView']==='reset'?'reset':b.dataset['3dView']));
   document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('The royal host marches from Ironcrown. Three commanders lead the infantry; archers follow.');});
   renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;});
