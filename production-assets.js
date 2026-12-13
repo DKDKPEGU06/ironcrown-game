@@ -57,7 +57,17 @@ export async function createProductionCharacter(path,{height=1.8,position=[0,0,0
   const clips=source.animations||[];
   const pick=(pattern)=>clips.find(clip=>pattern.test(clip.name));
   const playClip=(pattern,{once=false,restart=true,speed=1}={})=>{
-    const clip=typeof pattern==='string'?clips.find(x=>x.name===pattern):pick(pattern);
+    let clip=typeof pattern==='string'?clips.find(x=>x.name===pattern):pick(pattern);
+    if(!clip&&typeof pattern==='string'){
+      const name=pattern.toLowerCase();
+      const fallback=/walk|jog/.test(name)?/walk|jog|locomotion/i:
+        /run|sprint/.test(name)?/run|sprint/i:
+        /bow|archer|ranged|shoot/.test(name)?/bow|shoot|aim|volley|ranged/i:
+        /sword|slash|melee|attack|hit/.test(name)?/attack|slash|sword|melee|hit|strike/i:
+        /cheer|victory|celebrat/.test(name)?/cheer|victory|celebrat|raise/i:
+        /idle|stand/.test(name)?/idle|stand|rest|guard/i:null;
+      if(fallback)clip=pick(fallback);
+    }
     if(!clip)return Promise.reject(new Error('No matching animation clip in '+path));
     const action=mixer.clipAction(clip);
     if(current&&current!==action)current.fadeOut(.12);
