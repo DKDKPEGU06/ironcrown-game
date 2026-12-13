@@ -162,15 +162,16 @@ async function start() {
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb4a2);scene.fog=new THREE.Fog(0x9eb4a2,55,105);
   scene.add(new THREE.HemisphereLight(0xdce9f2,0x42533d,1.15));
   const sun=new THREE.DirectionalLight(0xffe1b5,2.4);sun.position.set(-9,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-  const camera=new THREE.PerspectiveCamera(39,host.clientWidth/host.clientHeight,.1,150);camera.position.set(8,7,17);camera.lookAt(0,1.1,1.8);
+  const camera=new THREE.PerspectiveCamera(48,host.clientWidth/host.clientHeight,.1,180);camera.position.set(0,12,24);camera.lookAt(0,1.2,-.2);
   const ground=addMesh(scene,new THREE.PlaneGeometry(38,38),material(0x66805b),[0,-.08,0]);ground.rotation.x=-Math.PI/2;
 
   makeCastle(scene);
   for(let i=0;i<16;i++){makeTree(scene,-13+(i%4)*2.1,-5+Math.floor(i/4)*5,.8+(i%3)*.12);makeTree(scene,8+(i%4)*1.8,-8+Math.floor(i/4)*5,.9);}
   for(let i=0;i<8;i++)addMesh(scene,new THREE.SphereGeometry(.5,8,6),material(0x818a78),[-10+(i%4)*5,.2,5+Math.floor(i/4)*3],[1,.4,.8]);
   const wolf=makeWolf(scene);
-  const mountXs=[-5.1,-3.9,-2.7,-1.1,0,1.1,2.7,3.9,5.1];
-  const mounts=mountXs.map(x=>{const m=makeWarhorse(scene);m.position.set(x,0,1.65);m.scale.setScalar(.78);return m;});
+  const mounts=[];
+  function addMount(x,z,scale=.78){const m=makeWarhorse(scene);m.position.set(x,0,z);m.scale.setScalar(scale);mounts.push(m);return mounts.length-1;}
+  for(const x of [-5.1,-4,-2.9,-1.1,0,1.1,2.9,4,5.1])addMount(x,1.65,.78);
   let lib,chars=[],arrows=[],huntStart=0,mode='idle',last=performance.now(),raf=0,drag=false,lastX=0,lastY=0,targetZ=-1;
   const base=ASSET_BASE;
   try {
@@ -183,10 +184,10 @@ async function start() {
     ];
     for(let lane=0;lane<troopLanes.length;lane++){
       const group=troopLanes[lane],xs=[group.center-1.1,group.center,group.center+1.1];
-      for(let h=0;h<3;h++)specs.push({hero:true,commander:lane===0&&h===1,archer:lane===2,shirt:group.heroShirts[h],trousers:'#303744',trim:group.trim,mountIndex:lane*3+h,position:[xs[h],1.2,1.65]});
-      for(let n=0;n<6;n++)specs.push({shirt:group.troopShirt,trousers:group.trousers,trim:group.trim,archer:lane===2,position:[group.center+((n%3)-1)*.82,0,-2.5-Math.floor(n/3)*1.75]});
+      for(let h=0;h<3;h++)specs.push({hero:true,troopType:group.type,commander:lane===0&&h===1,archer:lane===2,shirt:group.heroShirts[h],trousers:'#303744',trim:group.trim,mountIndex:lane*3+h,position:[xs[h],1.8,1.65]});
+      for(let n=0;n<6;n++){const troop={troopType:group.type,shirt:group.troopShirt,trousers:group.trousers,trim:group.trim,archer:lane===2,position:[group.center+((n%3)-1)*.82,0,-2.5-Math.floor(n/3)*1.75]};if(lane===0){troop.mountIndex=9+n;addMount(troop.position[0],troop.position[2],.61);troop.position[1]=1.42;}specs.push(troop);}
     }
-    for(const spec of specs){const c=await buildCharacter(lib,spec);scene.add(c.holder);chars.push({c,spec,home:c.holder.position.clone()});if(spec.hero)mounts[spec.mountIndex].position.x=spec.position[0];}
+    for(const spec of specs){const c=await buildCharacter(lib,spec);scene.add(c.holder);chars.push({c,spec,home:c.holder.position.clone()});if(spec.mountIndex!==undefined)mounts[spec.mountIndex].position.x=spec.position[0];}
     for(let i=0;i<chars.length;i++)if(chars[i].spec.hero)chars[i].c.holder.scale.setScalar(.82);
     const clips=await lib.clips();const names=[...clips.keys()];
     const find=(re)=>names.find(n=>re.test(n));
@@ -199,7 +200,7 @@ async function start() {
     console.error(e);return;
   }
   function setStatus(s){const n=document.getElementById('hunt-status');if(n)n.textContent=s;}
-  function setView(v){if(v==='castle'){camera.position.set(7,8,3);camera.lookAt(-1.5,2,-10)}else if(v==='battle'){camera.position.set(8,6.5,16);camera.lookAt(0,1.1,4)}else{camera.position.set(8,7,17);camera.lookAt(0,1.1,1.8)}}
+  function setView(v){if(v==='castle'){camera.position.set(7,8,3);camera.lookAt(-1.5,2,-10)}else if(v==='battle'){camera.position.set(0,13,25);camera.lookAt(0,1.2,3.2)}else{camera.position.set(0,12,24);camera.lookAt(0,1.2,-.2)}}
   document.querySelectorAll('[data-3d-view]').forEach(b=>b.onclick=()=>setView(b.dataset['3dView']==='reset'?'reset':b.dataset['3dView']));
   document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('The royal host marches from Ironcrown. Three commanders lead the infantry; archers follow.');});
   renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;});
@@ -211,12 +212,12 @@ async function start() {
   function tick(now){if(!document.getElementById('realm3d-stage')){renderer.dispose();for(const x of chars)x.c.dispose();return;}
     raf=requestAnimationFrame(tick);const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
     for(let i=0;i<chars.length;i++){const item=chars[i];item.c.update(dt);
-      if(mode==='march'){const p=Math.min(1,(t-huntStart)/6);item.c.holder.position.z=item.home.z+p*(i<3?3.0:2.0);if(item.spec.hero){const m=mounts[item.spec.mountIndex];m.position.z=1.65+p*3.0;}item.c.holder.position.x=item.home.x+Math.sin(t*5+i)*.035;}
-      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(i<3?3.0:2.0);if(item.spec.hero)mounts[item.spec.mountIndex].position.z=4.65;item.c.holder.rotation.y=Math.sin(t*7+i)*.12;}
-      else if(mode==='victory'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);if(item.spec.hero)mounts[item.spec.mountIndex].position.z=6.65;}
+      if(mode==='march'){const p=Math.min(1,(t-huntStart)/6);item.c.holder.position.z=item.home.z+p*(item.spec.mountIndex!==undefined?3.0:2.0);if(item.spec.mountIndex!==undefined)mounts[item.spec.mountIndex].position.z=(item.spec.hero?1.65:item.home.z)+p*3.0;item.c.holder.position.x=item.home.x+Math.sin(t*5+i)*.035;}
+      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(item.spec.mountIndex!==undefined?3.0:2.0);if(item.spec.mountIndex!==undefined)mounts[item.spec.mountIndex].position.z=(item.spec.hero?4.65:item.home.z+3.0);item.c.holder.rotation.y=Math.sin(t*7+i)*.12;}
+      else if(mode==='victory'){item.c.holder.position.z=item.home.z+(item.spec.mountIndex!==undefined?5.0:4.0);if(item.spec.mountIndex!==undefined)mounts[item.spec.mountIndex].position.z=(item.spec.hero?6.65:item.home.z+5.0);}
     }
     const elapsed=t-huntStart;
-    if(mode==='march'&&elapsed>6){mode='fight';setStatus('The wolf attacks! Infantry engage while archers release volleys.');for(let i=0;i<chars.length;i++){const item=chars[i];const clip=i>=7?window.__ironAnimNames.ranged:window.__ironAnimNames.melee;item.c.playClip(clip||'Hit_A',{once:true,restart:true}).catch(()=>{});}}
+    if(mode==='march'&&elapsed>6){mode='fight';setStatus('The wolf attacks! Infantry engage while archers release volleys.');for(let i=0;i<chars.length;i++){const item=chars[i];const clip=item.spec.troopType==='Archers'?window.__ironAnimNames.ranged:window.__ironAnimNames.melee;item.c.playClip(clip||'Hit_A',{once:true,restart:true}).catch(()=>{});}}
     if(mode==='fight'){
       for(const mount of mounts){mount.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*8+i*Math.PI)*.18);mount.userData.tail.rotation.x=Math.sin(t*3)*.12;}
       wolf.position.z=8.4-(elapsed>7?Math.min(1.1,(elapsed-7)*.6):0);
