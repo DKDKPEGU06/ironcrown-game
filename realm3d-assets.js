@@ -242,7 +242,7 @@ function addSignatureHeroKit(holder,spec){
 async function buildCharacter(lib, spec) {
   if(spec.productionKey){
     try{return await createProductionCharacter(spec.productionKey,{height:spec.hero?2.0:1.72,position:spec.position,rotationY:Math.PI});}
-    catch(error){console.warn('Production model unavailable; using prototype fallback:',spec.productionKey,error);}
+    catch(error){if(productionAssetsAvailable)throw error;console.warn('Production model unavailable; using prototype fallback:',spec.productionKey,error);}
   }
   const c=await Character.create(lib,{parts:{top:'top_tunic',bottom:'bottom_trousers',boots:'boots_tall',hair:'hair_short'},colors:{shirt:spec.shirt,trousers:spec.trousers,linen:spec.trim,boots:'#3a2d27',belt:'#6b4a30'}});
   c.setHeight(spec.hero?2.0:1.72);
