@@ -186,7 +186,7 @@ async function start() {
       for(let h=0;h<3;h++)specs.push({hero:true,commander:lane===0&&h===1,archer:lane===2,shirt:group.heroShirts[h],trousers:'#303744',trim:group.trim,mountIndex:lane*3+h,position:[xs[h],1.2,1.65]});
       for(let n=0;n<6;n++)specs.push({shirt:group.troopShirt,trousers:group.trousers,trim:group.trim,archer:lane===2,position:[group.center+((n%3)-1)*.82,0,-2.5-Math.floor(n/3)*1.75]});
     }
-    for(const spec of specs){const c=await buildCharacter(lib,spec);scene.add(c.holder);chars.push({c,spec,home:c.holder.position.clone()});}
+    for(const spec of specs){const c=await buildCharacter(lib,spec);scene.add(c.holder);chars.push({c,spec,home:c.holder.position.clone()});if(spec.hero)mounts[spec.mountIndex].position.x=spec.position[0];}
     for(let i=0;i<chars.length;i++)if(chars[i].spec.hero)chars[i].c.holder.scale.setScalar(.82);
     const clips=await lib.clips();const names=[...clips.keys()];
     const find=(re)=>names.find(n=>re.test(n));
