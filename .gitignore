@@ -1,0 +1,10 @@
+# Private/licensed 3D source assets must never be committed to this public repository.
+assets/
+*.icpak
+*.glb
+*.gltf
+*.fbx
+*.blend
+*.zip
+*.7z
+*.rar
