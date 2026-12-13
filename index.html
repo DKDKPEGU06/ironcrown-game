@@ -38,6 +38,7 @@ const defaults={wood:650,food:650,stone:500,gold:350,castle:1,barracks:1,farm:1,
 let s;try{s={...defaults,...JSON.parse(localStorage.getItem('ironcrown-save')||'{}')}}catch{s={...defaults}}
 if(!s.welcomeKit){s.wood+=700;s.food+=300;s.stone+=250;s.gold+=150;s.energy=Math.max(s.energy,5);s.welcomeKit=true;}
 let page='kingdom';
+let selectedBuilding='castle';
 const defs={castle:{name:'Royal Castle',icon:'🏰',desc:'The seat of your power. Its level determines the growth of your realm.',base:{wood:220,stone:180,gold:100}},barracks:{name:'Barracks',icon:'⚔️',desc:'Train infantry and prepare your troops for battle.',base:{wood:130,stone:90,gold:50}},farm:{name:'Farm',icon:'🌾',desc:'Feeds your people and keeps your army supplied.',base:{wood:90,stone:45,gold:25}},lumber:{name:'Lumber Mill',icon:'🪵',desc:'Turns the forests into building materials.',base:{wood:90,stone:45,gold:25}},quarry:{name:'Stone Quarry',icon:'⛰️',desc:'Extracts stone for walls and fortifications.',base:{wood:90,stone:45,gold:25}},mine:{name:'Gold Mine',icon:'🪙',desc:'Produces gold to fund your growing kingdom.',base:{wood:90,stone:45,gold:25}}};
 const fmt=n=>Math.floor(n).toLocaleString();
 function save(){s.last=Date.now();localStorage.setItem('ironcrown-save',JSON.stringify(s))}
