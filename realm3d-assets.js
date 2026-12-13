@@ -99,7 +99,7 @@ async function buildCharacter(lib, spec) {
   const c=await Character.create(lib,{parts:{top:'top_tunic',bottom:'bottom_trousers',boots:'boots_tall',hair:'hair_short'},colors:{shirt:spec.shirt,trousers:spec.trousers,linen:spec.trim,boots:'#3a2d27',belt:'#6b4a30'}});
   c.setHeight(spec.hero?2.0:1.72);
   if(spec.archer)addBow(c); else addGear(c,spec.hero,spec.trim);
-  c.holder.position.set(...spec.position); c.holder.rotation.y=Math.PI;
+  c.holder.position.set(...spec.position); c.holder.rotation.y=0;
   return c;
 }
 async function start() {
@@ -163,7 +163,7 @@ async function start() {
     raf=requestAnimationFrame(tick);const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
     for(let i=0;i<chars.length;i++){const item=chars[i];item.c.update(dt);
       if(mode==='march'){const p=Math.min(1,(t-huntStart)/6);item.c.holder.position.z=item.home.z+p*(i<3?5.0:4.0);item.c.holder.position.x=item.home.x+Math.sin(t*5+i)*.035;}
-      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);item.c.holder.rotation.y=Math.PI+Math.sin(t*7+i)*.12;}
+      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);item.c.holder.rotation.y=Math.sin(t*7+i)*.12;}
       else if(mode==='victory'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);}
     }
     const elapsed=t-huntStart;
