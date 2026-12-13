@@ -135,11 +135,24 @@ function addGear(character, hero, tint) {
   }
 }
 function addBow(character) {
-  const bone=character.bones.get('handslotl'); if(!bone)return;
+  const bone=character.bones.get('handslotl');
   const bow=new THREE.Group(), wood=material(0x8a542b), string=material(0xe2d5ad);
+  if(bone){
   const arc=new THREE.Mesh(new THREE.TorusGeometry(.3,.035,7,18,Math.PI),wood);arc.rotation.z=Math.PI/2;bow.add(arc);
   const line=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.58,5),string);line.position.x=.29;line.rotation.z=Math.PI/2;bow.add(line);
   bone.add(bow);bow.position.set(0,0,.18);
+  }
+  const head=character.bones.get('head');
+  if(head){
+    const helm=new THREE.Group(),steel=material(0x9eabb0,.32,.65),trim=material(0x8eb5cc,.4,.4);
+    addMesh(helm,new THREE.SphereGeometry(.29,14,10,0,Math.PI*2,0,Math.PI*.64),steel,[0,.12,0]);
+    addMesh(helm,new THREE.BoxGeometry(.4,.12,.32),steel,[0,-.02,.05]);
+    addMesh(helm,new THREE.ConeGeometry(.055,.34,7),trim,[0,.43,0]);
+    head.add(helm);
+  }
+  const quiver=addMesh(character.holder,new THREE.CylinderGeometry(.105,.14,.62,9),material(0x62452d),[-.34,1.13,-.18]);
+  quiver.rotation.z=-.18;
+  for(let i=0;i<4;i++){const shaft=addMesh(character.holder,new THREE.CylinderGeometry(.012,.012,.48,5),material(0xe2d2ad),[-.4+i*.045,1.53,-.18]);shaft.rotation.z=-.08;}
 }
 function addWarriorSilhouette(holder,spec){
   const metal=material(spec.hero?0xd6bd83:0x8999a5,.34,.62),edge=material(spec.trim,.38,.42),leather=material(0x382d29,.82);
