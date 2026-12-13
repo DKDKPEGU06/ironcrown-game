@@ -27,6 +27,40 @@ footer{text-align:center;color:#839184;font-size:12px;padding:24px}
 .village-wrap{margin-top:14px;padding:12px;border:5px solid #554a32;border-radius:17px;background:linear-gradient(#91aa83,#3c6548);overflow:hidden}.village-head{display:flex;justify-content:space-between;color:#f5e9c7;font-size:11px;letter-spacing:1px;padding:4px 2px 12px}.iso-scene{height:380px;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#8da96d,#456b4b 58%,#294c3a);background-image:radial-gradient(ellipse at 20% 20%,#b5c68b 0 7%,transparent 8%),radial-gradient(ellipse at 80% 75%,#91a96c 0 12%,transparent 13%),repeating-linear-gradient(35deg,transparent 0 48px,#ffffff12 49px 51px)}.iso-scene:before{content:"";position:absolute;left:-5%;top:45%;width:110%;height:35px;background:#b7a47d;border:3px solid #776b4d;border-radius:50%;transform:rotate(-25deg)}.iso-scene:after{content:"🌲　🌳　🌲　🌳";position:absolute;left:4%;top:5%;font-size:25px;letter-spacing:8px}.iso-building{position:absolute;z-index:2;transform:translate(-50%,-50%);width:100px;padding:0;background:transparent;border:0;color:white;display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 7px 3px #15271d99)}.iso-building .structure{width:88px;height:72px;display:grid;place-items:center;font-size:42px;border:3px solid #f0d9a0;border-radius:12px;background:linear-gradient(145deg,#e9ddb9,#9d895d);box-shadow:0 8px 0 #594a31,inset 0 0 0 4px #8a744c}.iso-building .name{font-size:11px;background:#17271fee;border:1px solid #d7c38d;border-radius:6px;padding:2px 6px;white-space:nowrap}.iso-building .level{font-size:10px;color:#fff0c4}.iso-building.selected .structure{transform:translateY(-6px);outline:2px solid white}.iso-castle{left:50%;top:43%;width:120px}.iso-castle .structure{width:108px;height:96px;font-size:57px}.iso-farm{left:18%;top:24%}.iso-lumber{left:82%;top:24%}.iso-quarry{left:18%;top:75%}.iso-mine{left:82%;top:75%}.iso-barracks{left:50%;top:88%}.village-panel{margin-top:10px;padding:13px;border-radius:12px;background:#192a21;border:1px solid #718065;display:flex;justify-content:space-between;align-items:center;gap:10px}.village-panel h3{margin:0 0 4px;color:#f0d69a}.village-panel p{margin:0;color:#b9c5b4;font-size:12px}@media(max-width:480px){.iso-scene{height:350px}.iso-building{width:82px}.iso-building .structure{width:72px;height:62px;font-size:34px}.iso-castle{width:105px}.iso-castle .structure{width:94px;height:84px;font-size:49px}.iso-building .name{font-size:10px}.village-panel{align-items:flex-start;flex-direction:column}.village-panel button{width:100%}}\n.panel-copy{min-width:0}.village-panel .costline{margin-top:7px;color:#e3d3a9}.village-panel .missing{margin-top:5px;color:#f0a99a;font-weight:700}.village-panel .ready{margin-top:5px;color:#a8d49d;font-weight:700}.village-panel button{min-width:150px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:17px}.plot{width:83px;min-height:72px;font-size:10px}.plot strong{font-size:24px}.p1{width:105px;left:37%}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.resources{display:grid;grid-template-columns:repeat(3,1fr)}.res{min-width:0}.brand{font-size:21px}.map{min-height:310px}}
+
+/* Battle animation selectors: stage classes live on the battle-screen itself. */
+.battle-screen .battle-field{height:260px}
+.battle-screen .troop-formation{position:absolute;z-index:5;left:8%;top:58%;width:54%;height:36%;display:flex;flex-direction:column;justify-content:center;gap:2px;color:#fff4d2;text-shadow:0 3px 4px #172319;font-size:22px;letter-spacing:2px;filter:drop-shadow(0 4px 3px #172319)}
+.battle-screen .infantry-ranks{font-size:25px;white-space:nowrap}
+.battle-screen .archer-ranks{font-size:23px;margin-left:12px;white-space:nowrap}
+.battle-screen .cavalry-ranks{font-size:29px;margin-left:24px;white-space:nowrap}
+.battle-screen .enemy-formation{position:absolute;z-index:4;right:5%;top:60%;width:32%;font-size:28px;letter-spacing:2px;text-align:center;filter:drop-shadow(0 4px 3px #172319)}
+.battle-screen .battle-projectiles{position:absolute;z-index:7;left:38%;top:38%;font-size:23px;color:#ffe7a0;opacity:0;text-shadow:0 2px 4px #172319}
+.battle-screen.march .troop-formation{animation:formationMarch 1.8s cubic-bezier(.2,.7,.25,1) forwards}
+.battle-screen.march .enemy-formation{animation:enemyWait 1s ease-in-out infinite alternate}
+.battle-screen.clash .troop-formation{animation:formationStrike .52s ease-in-out infinite alternate}
+.battle-screen.clash .infantry-ranks{animation:infantryLineAttack .45s ease-in-out infinite alternate}
+.battle-screen.clash .archer-ranks{animation:archerLineFire .65s ease-in-out infinite alternate}
+.battle-screen.clash .cavalry-ranks{animation:cavalryLineCharge .5s ease-in-out infinite alternate}
+.battle-screen.clash .enemy-formation{animation:enemyStagger .32s ease-in-out infinite alternate}
+.battle-screen.clash .battle-projectiles{opacity:1;animation:projectileVolley .5s linear infinite}
+.battle-screen.victory .troop-formation{animation:victoryAdvance .8s ease-in-out infinite alternate}
+.battle-screen.victory .enemy-formation{opacity:.15;transform:translateX(35px) rotate(18deg)}
+.battle-screen.defeat .troop-formation{opacity:.5;animation:retreatLine 1s ease-in-out infinite alternate}
+.battle-screen.defeat .enemy-formation{animation:enemyWait .45s infinite alternate}
+.battle-screen.march .battle-unit.infantry{animation:infantryAdvance 1.7s ease-in-out forwards}
+.battle-screen.march .battle-unit.archers{animation:archerAdvance 1.7s ease-in-out forwards}
+.battle-screen.march .battle-unit.cavalry{animation:cavalryAdvance 1.7s ease-in-out forwards}
+.battle-screen.clash .battle-unit.infantry{animation:infantryStrike .48s ease-in-out infinite alternate}
+.battle-screen.clash .battle-unit.archers{animation:archerVolley .7s ease-in-out infinite alternate}
+.battle-screen.clash .battle-unit.cavalry{animation:cavalryCharge .55s ease-in-out infinite alternate}
+.battle-screen.clash .enemy-unit{animation:enemyHit .35s ease-in-out infinite alternate}
+.battle-screen.victory .friendly{animation:celebrate .8s ease-in-out infinite alternate}
+.battle-screen.victory .hostile{opacity:.25;transform:translateX(24px) rotate(12deg)}
+.battle-screen .battle-field:before{z-index:1}
+.battle-screen .battle-side{z-index:2}
+@media(prefers-reduced-motion:reduce){.battle-screen *{animation:none!important}}
+
 </style>
 </head>
 <body>
