@@ -62,7 +62,10 @@ function makeWolf(scene) {
   addMesh(tail,new THREE.ConeGeometry(.22,1.05,9),fur,[0,0,.5]);
   tail.rotation.x=-.9;
   wolf.userData.legs=legs;wolf.userData.tail=tail;wolf.userData.head=wolf.children[4];
-  wolf.position.set(0,0,8.4);wolf.scale.setScalar(1.15);
+  const mane=material(0x48545a,.96), fang=material(0xe4dfca,.45);
+  for(let i=0;i<7;i++){const tuft=addMesh(wolf,new THREE.ConeGeometry(.22,.72,7),mane,[-.72+i*.24,1.52,.45],[1,1.25,1]);tuft.rotation.z=-.28;}
+  for(const x of [-.22,.22])addMesh(wolf,new THREE.ConeGeometry(.055,.22,7),fang,[x,1.17,-1.82]);
+  wolf.position.set(0,0,8.4);wolf.scale.setScalar(1.38);
   return wolf;
 }
 function addGear(character, hero, tint) {
@@ -75,6 +78,7 @@ function addGear(character, hero, tint) {
     addMesh(helm,new T.ConeGeometry(.07,.48,6),trim,[0,.52,0]);
     addMesh(helm,new T.BoxGeometry(.28,.045,.035),dark,[0,.12,.27]);
     head.add(helm);
+    if(hero){const plume=addMesh(helm,new T.ConeGeometry(.075,.72,7),material(0x9b2938,.6),[0,.72,-.02]);plume.rotation.z=.18;}
   }
   if(left) {
     const shield=new T.Group();
@@ -130,16 +134,16 @@ async function start() {
   try {
     const catalog=await catalogFromFiles(base); lib=new Library(catalog);
     const specs=[
-      {hero:true,shirt:'#7f2633',trousers:'#303744',trim:'#d7b76d',position:[-1.35,0,-4.5]},
-      {hero:true,shirt:'#263f65',trousers:'#303744',trim:'#c5a75e',position:[0,0,-4.9]},
-      {hero:true,shirt:'#31543e',trousers:'#303744',trim:'#c5a75e',position:[1.35,0,-4.5]},
+      {hero:true,shirt:'#7f2633',trousers:'#303744',trim:'#e1bd70',position:[0,0,.7]},
+      {hero:true,shirt:'#263f65',trousers:'#303744',trim:'#c5a75e',position:[-1.55,0,-.45]},
+      {hero:true,shirt:'#31543e',trousers:'#303744',trim:'#c5a75e',position:[1.55,0,-.45]},
       {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-2.2,0,-2.5]},
       {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-1.1,0,-2.1]},
       {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[0,0,-2.45]},
       {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[1.1,0,-2.1]},
-      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[-1.8,0,-.7]},
-      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[0,0,-.5]},
-      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[1.8,0,-.7]}
+      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[-1.8,0,-4.7]},
+      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[0,0,-4.9]},
+      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[1.8,0,-4.7]}
     ];
     for(const spec of specs){const c=await buildCharacter(lib,spec);scene.add(c.holder);chars.push({c,spec,home:c.holder.position.clone()});}
     const clips=await lib.clips();const names=[...clips.keys()];
@@ -153,7 +157,7 @@ async function start() {
     console.error(e);return;
   }
   function setStatus(s){const n=document.getElementById('hunt-status');if(n)n.textContent=s;}
-  function setView(v){if(v==='castle'){camera.position.set(8,10,7);camera.lookAt(0,1,-14)}else if(v==='battle'){camera.position.set(9,7.2,14.5);camera.lookAt(0,1.05,2.4)}else{camera.position.set(8.5,7.2,17.5);camera.lookAt(0,1.05,1.7)}}
+  function setView(v){if(v==='castle'){camera.position.set(8,10,7);camera.lookAt(0,1,-14)}else if(v==='battle'){camera.position.set(10,7.8,16);camera.lookAt(0,1.1,3.1)}else{camera.position.set(10.5,8.4,20);camera.lookAt(0,1.1,2.1)}}
   document.querySelectorAll('[data-3d-view]').forEach(b=>b.onclick=()=>setView(b.dataset['3dView']==='reset'?'reset':b.dataset['3dView']));
   document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('The royal host marches from Ironcrown. Three commanders lead the infantry; archers follow.');});
   renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;});
@@ -165,8 +169,8 @@ async function start() {
   function tick(now){if(!document.getElementById('realm3d-stage')){renderer.dispose();for(const x of chars)x.c.dispose();return;}
     raf=requestAnimationFrame(tick);const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
     for(let i=0;i<chars.length;i++){const item=chars[i];item.c.update(dt);
-      if(mode==='march'){const p=Math.min(1,(t-huntStart)/6);item.c.holder.position.z=item.home.z+p*(i<3?5.0:4.0);item.c.holder.position.x=item.home.x+Math.sin(t*5+i)*.035;}
-      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);item.c.holder.rotation.y=Math.sin(t*7+i)*.12;}
+      if(mode==='march'){const p=Math.min(1,(t-huntStart)/6);item.c.holder.position.z=item.home.z+p*(i<3?3.0:2.0);item.c.holder.position.x=item.home.x+Math.sin(t*5+i)*.035;}
+      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(i<3?3.0:2.0);item.c.holder.rotation.y=Math.sin(t*7+i)*.12;}
       else if(mode==='victory'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);}
     }
     const elapsed=t-huntStart;
