@@ -174,7 +174,7 @@ async function start() {
   try {
     const catalog=await catalogFromFiles(base); lib=new Library(catalog);
     const specs=[
-      {hero:true,commander:true,shirt:'#7f2633',trousers:'#303744',trim:'#e1bd70',position:[0,1.85,1.55]},
+      {hero:true,commander:true,shirt:'#7f2633',trousers:'#303744',trim:'#e1bd70',position:[0,1.2,1.55]},
       {hero:true,shirt:'#263f65',trousers:'#303744',trim:'#c5a75e',position:[-1.85,0,-.75]},
       {hero:true,shirt:'#31543e',trousers:'#303744',trim:'#c5a75e',position:[1.85,0,-.75]},
       {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-3,0,-3.0]},
