@@ -26,7 +26,6 @@ jobs:
         run: |
           mkdir -p dist/assets
           cp index.html realm3d-assets.js production-assets.js dist/
-          cp -r assets-public/. dist/ 2>/dev/null || true
 
       - name: Fetch private packed 3D asset archive
         env:
@@ -38,12 +37,16 @@ jobs:
             exit 1
           fi
           if [ -n "$ASSET_TOKEN" ]; then
-            curl --fail --location --retry 3 --header "Authorization: Bearer $ASSET_TOKEN" "$ASSET_URL" --output dist/assets/ironcrown-assets.icpak
+            curl --fail --location --retry 3 --header "Authorization: Bearer $ASSET_TOKEN" "$ASSET_URL" --output /tmp/ironcrown-private-assets.zip
           else
-            curl --fail --location --retry 3 "$ASSET_URL" --output dist/assets/ironcrown-assets.icpak
+            curl --fail --location --retry 3 "$ASSET_URL" --output /tmp/ironcrown-private-assets.zip
           fi
-          unzip -t dist/assets/ironcrown-assets.icpak
-          test -s dist/assets/ironcrown-assets.icpak
+          unzip -t /tmp/ironcrown-private-assets.zip
+          unzip -q /tmp/ironcrown-private-assets.zip -d dist/assets
+          test -s dist/assets/champions.icpak
+          test -s dist/assets/troops.icpak
+          unzip -t dist/assets/champions.icpak
+          unzip -t dist/assets/troops.icpak
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
