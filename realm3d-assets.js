@@ -29,8 +29,8 @@ function makeCastle(scene) {
   addMesh(castle,new THREE.BoxGeometry(.12,2.1,.14),gold,[0,7.1,-14]);
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.62),material(0x9b2938,.7));
   flag.position.set(.58,7.05,-14);castle.add(flag);
-  castle.scale.setScalar(.72);
-  castle.position.z=-4.5;
+  castle.scale.setScalar(.48);
+  castle.position.set(-1.5,0,-2.5);
 }
 function makeTree(scene,x,z,s=1) {
   const bark=material(0x65452d),leaf=material(0x315b3e),leaf2=material(0x527849);
@@ -118,9 +118,9 @@ async function start() {
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x9eb4a2);scene.fog=new THREE.Fog(0x9eb4a2,28,58);
   scene.add(new THREE.HemisphereLight(0xdce9f2,0x42533d,1.15));
   const sun=new THREE.DirectionalLight(0xffe1b5,2.4);sun.position.set(-9,18,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-  const camera=new THREE.PerspectiveCamera(46,host.clientWidth/500,.1,110);camera.position.set(8.5,7.2,17.5);camera.lookAt(0,1.05,1.7);
+  const camera=new THREE.PerspectiveCamera(46,host.clientWidth/500,.1,110);camera.position.set(9.5,8.2,19);camera.lookAt(0,1.05,1.8);
   const ground=addMesh(scene,new THREE.PlaneGeometry(38,38),material(0x66805b),[0,-.08,0]);ground.rotation.x=-Math.PI/2;
-  const road=addMesh(scene,new THREE.PlaneGeometry(4,32),material(0xb7a27d),[0,-.045,-1]); road.rotation.x=-Math.PI/2; 
+  const road=addMesh(scene,new THREE.PlaneGeometry(4,32),material(0xb7a27d),[0,-.035,-1]); road.rotation.x=-Math.PI/2; 
   makeCastle(scene);
   for(let i=0;i<16;i++){makeTree(scene,-13+(i%4)*2.1,-5+Math.floor(i/4)*5,.8+(i%3)*.12);makeTree(scene,8+(i%4)*1.8,-8+Math.floor(i/4)*5,.9);}
   for(let i=0;i<8;i++)addMesh(scene,new THREE.SphereGeometry(.5,8,6),material(0x818a78),[-10+(i%4)*5,.2,5+Math.floor(i/4)*3],[1,.4,.8]);
