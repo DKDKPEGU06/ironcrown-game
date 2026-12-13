@@ -274,9 +274,10 @@ async function start() {
   const wolf=makeWolf(scene);
   let productionAssetsAvailable=false;
   try{
-    const archive=await loadProductionArchive();
-    const required=['characters/mibu-mounted.glb','characters/dongkong.glb','characters/kondar.glb','troops/cavalry.glb','troops/infantry.glb','troops/archer.glb'];
-    productionAssetsAvailable=required.every(path=>archive.has(path));
+    const [champions,troops]=await Promise.all([loadProductionArchive('champions'),loadProductionArchive('troops')]);
+    const heroFiles=['characters/mibu-mounted.glb','characters/dongkong.glb','characters/kondar.glb'];
+    const troopFiles=['troops/cavalry.glb','troops/infantry.glb','troops/archer.glb'];
+    productionAssetsAvailable=heroFiles.every(path=>champions.has(path))&&troopFiles.every(path=>troops.has(path));
     if(!productionAssetsAvailable)console.info('Production archive found, but the complete Northern Host model set is not present yet.');
   }catch(error){console.info('Packed production assets not installed yet; prototype fallback remains active.',error);}
   const mounts=[];
