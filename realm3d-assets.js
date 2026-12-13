@@ -141,10 +141,34 @@ function addBow(character) {
   const line=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.58,5),string);line.position.x=.29;line.rotation.z=Math.PI/2;bow.add(line);
   bone.add(bow);bow.position.set(0,0,.18);
 }
+function addWarriorSilhouette(holder,spec){
+  const metal=material(spec.hero?0xd6bd83:0x8999a5,.34,.62),edge=material(spec.trim,.38,.42),leather=material(0x382d29,.82);
+  const chest=addMesh(holder,new THREE.CapsuleGeometry(.34,.48,5,10),metal,[0,1.13,.12],[1,.92,.58]);
+  addMesh(holder,new THREE.BoxGeometry(.62,.12,.2),edge,[0,1.42,.1]);
+  for(const x of [-.39,.39]){
+    addMesh(holder,new THREE.SphereGeometry(.22,12,9),metal,[x,1.43,.08],[1,.72,.82]);
+    addMesh(holder,new THREE.CylinderGeometry(.105,.13,.38,10),metal,[x*1.15,.91,.12]);
+    addMesh(holder,new THREE.BoxGeometry(.16,.42,.17),metal,[x*.62,.39,.1]);
+  }
+  addMesh(holder,new THREE.BoxGeometry(.62,.12,.24),leather,[0,.78,.08]);
+  for(const x of [-.2,.2])addMesh(holder,new THREE.BoxGeometry(.2,.4,.2),metal,[x,.36,.08]);
+  if(spec.hero){
+    addMesh(holder,new THREE.BoxGeometry(.12,.52,.08),edge,[0,1.1,.245]);
+    addMesh(holder,new THREE.SphereGeometry(.075,10,8),edge,[0,1.39,.25]);
+  }
+  if(spec.troopType==='Cavalry'){
+    const lance=addMesh(holder,new THREE.CylinderGeometry(.035,.055,1.65,8),material(0x79502f),[.48,1.05,.22]);lance.rotation.z=-.12;
+    addMesh(holder,new THREE.ConeGeometry(.09,.28,8),metal,[.58,1.88,.22]);
+  }else if(spec.troopType==='Infantry'){
+    const blade=addMesh(holder,new THREE.BoxGeometry(.075,.78,.055),metal,[.48,1.13,.22]);blade.rotation.z=-.12;
+    addMesh(holder,new THREE.BoxGeometry(.28,.08,.1),edge,[.48,.75,.22]);
+  }
+}
 async function buildCharacter(lib, spec) {
   const c=await Character.create(lib,{parts:{top:'top_tunic',bottom:'bottom_trousers',boots:'boots_tall',hair:'hair_short'},colors:{shirt:spec.shirt,trousers:spec.trousers,linen:spec.trim,boots:'#3a2d27',belt:'#6b4a30'}});
   c.setHeight(spec.hero?2.0:1.72);
   if(spec.archer)addBow(c); else addGear(c,spec.hero,spec.trim);
+  addWarriorSilhouette(c.holder,spec);
   if(spec.commander){const capeShape=new THREE.Shape();capeShape.moveTo(-.22,.12);capeShape.lineTo(.22,.12);capeShape.lineTo(.43,-.92);capeShape.lineTo(-.43,-.92);capeShape.closePath();const cape=new THREE.Mesh(new THREE.ShapeGeometry(capeShape),new THREE.MeshStandardMaterial({color:0x8e1f2d,roughness:.78,side:THREE.DoubleSide}));cape.position.set(0,1.38,.19);cape.castShadow=true;c.holder.add(cape);}
   c.holder.position.set(...spec.position); c.holder.rotation.y=0;
   return c;
@@ -170,25 +194,30 @@ async function start() {
   for(let i=0;i<8;i++)addMesh(scene,new THREE.SphereGeometry(.5,8,6),material(0x818a78),[-10+(i%4)*5,.2,5+Math.floor(i/4)*3],[1,.4,.8]);
   const wolf=makeWolf(scene);
   const mounts=[];
-  function addMount(x,z,scale=.78){const m=makeWarhorse(scene);m.position.set(x,0,z);m.scale.setScalar(scale);mounts.push(m);return mounts.length-1;}
-  for(const x of [-5.1,-4,-2.9,-1.1,0,1.1,2.9,4,5.1])addMount(x,1.65,.78);
+  function addMount(x,z,scale=.9){const m=makeWarhorse(scene);m.position.set(x,0,z);m.scale.setScalar(scale);mounts.push(m);return mounts.length-1;}
+  for(const x of [-4.2,0,4.2])addMount(x,1.55,.9);
   let lib,chars=[],arrows=[],huntStart=0,mode='idle',last=performance.now(),raf=0,drag=false,lastX=0,lastY=0,targetZ=-1;
   const base=ASSET_BASE;
   try {
     const catalog=await catalogFromFiles(base); lib=new Library(catalog);
     const specs=[];
     const troopLanes=[
-      {type:'Cavalry',center:-4.0,heroShirts:['#7f2633','#263f65','#31543e'],troopShirt:'#7f2633',trousers:'#303744',trim:'#d5b66d'},
-      {type:'Infantry',center:0,heroShirts:['#8b5b2e','#6b3445','#394d70'],troopShirt:'#8b5b2e',trousers:'#303744',trim:'#c5a75e'},
-      {type:'Archers',center:4.0,heroShirts:['#315a83','#31543e','#6b3445'],troopShirt:'#315a83',trousers:'#303744',trim:'#d4c18c'}
+      {type:'Cavalry',center:-4.2,heroShirt:'#7f2633',troopShirt:'#963b36',trousers:'#343744',trim:'#d5b66d'},
+      {type:'Infantry',center:0,heroShirt:'#8b6a32',troopShirt:'#a17a3e',trousers:'#343744',trim:'#d8bd7b'},
+      {type:'Archers',center:4.2,heroShirt:'#315a83',troopShirt:'#376d91',trousers:'#303744',trim:'#a9c5d6'}
     ];
     for(let lane=0;lane<troopLanes.length;lane++){
-      const group=troopLanes[lane],xs=[group.center-1.1,group.center,group.center+1.1];
-      for(let h=0;h<3;h++)specs.push({hero:true,troopType:group.type,commander:lane===0&&h===1,archer:lane===2,shirt:group.heroShirts[h],trousers:'#303744',trim:group.trim,mountIndex:lane*3+h,position:[xs[h],1.8,1.65]});
-      for(let n=0;n<6;n++){const troop={troopType:group.type,shirt:group.troopShirt,trousers:group.trousers,trim:group.trim,archer:lane===2,position:[group.center+((n%3)-1)*.82,0,-2.5-Math.floor(n/3)*1.75]};if(lane===0){troop.mountIndex=9+n;addMount(troop.position[0],troop.position[2],.61);troop.position[1]=1.42;}specs.push(troop);}
+      const group=troopLanes[lane];
+      specs.push({hero:true,commander:true,troopType:group.type,shirt:group.heroShirt,trousers:'#303744',trim:group.trim,archer:lane===2,mountIndex:lane,position:[group.center,1.8,1.55]});
+      for(let n=0;n<6;n++){
+        const x=group.center+((n%3)-1)*.9,z=-2.15-Math.floor(n/3)*1.8;
+        const troop={troopType:group.type,shirt:group.troopShirt,trousers:group.trousers,trim:group.trim,archer:lane===2,position:[x,0,z]};
+        if(lane===0){troop.mountIndex=mounts.length;addMount(x,z,.62);troop.position[1]=1.42;}
+        specs.push(troop);
+      }
     }
     for(const spec of specs){const c=await buildCharacter(lib,spec);scene.add(c.holder);chars.push({c,spec,home:c.holder.position.clone()});if(spec.mountIndex!==undefined)mounts[spec.mountIndex].position.x=spec.position[0];}
-    for(let i=0;i<chars.length;i++)if(chars[i].spec.hero)chars[i].c.holder.scale.setScalar(.82);
+    for(const item of chars)if(item.spec.hero)item.c.holder.scale.setScalar(.9);
     const clips=await lib.clips();const names=[...clips.keys()];
     const find=(re)=>names.find(n=>re.test(n));
     const walk=find(/walk|jog/i)||'Walking_A', run=find(/run|sprint/i), melee=find(/sword|slash|melee|attack/i), ranged=find(/bow|archer|ranged|shoot/i), cheer=find(/cheer|victory|celebrat/i);
@@ -202,7 +231,7 @@ async function start() {
   function setStatus(s){const n=document.getElementById('hunt-status');if(n)n.textContent=s;}
   function setView(v){if(v==='castle'){camera.position.set(7,8,3);camera.lookAt(-1.5,2,-10)}else if(v==='battle'){camera.position.set(0,13,25);camera.lookAt(0,1.2,3.2)}else{camera.position.set(0,12,24);camera.lookAt(0,1.2,-.2)}}
   document.querySelectorAll('[data-3d-view]').forEach(b=>b.onclick=()=>setView(b.dataset['3dView']==='reset'?'reset':b.dataset['3dView']));
-  document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('Three mounted heroes lead each corps: cavalry, infantry and archers. Their formations follow behind.');});
+  document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('Three mounted champions lead the red cavalry, gold infantry and blue archer corps.');});
   renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;});
   window.addEventListener('pointerup',()=>drag=false);
   window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;camera.position.x=THREE.MathUtils.clamp(camera.position.x-dx*.018,-18,18);camera.position.y=THREE.MathUtils.clamp(camera.position.y-dy*.014,3,15);camera.lookAt(0,1,1.8);});
@@ -223,7 +252,7 @@ async function start() {
       wolf.position.z=8.4-(elapsed>7?Math.min(1.1,(elapsed-7)*.6):0);
       wolf.rotation.x=Math.sin(t*8)*.06;wolf.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*9+i*Math.PI)*.24);
       wolf.userData.tail.rotation.x=-.9+Math.sin(t*4)*.16;
-      if(t-lastShot>.55){for(const item of chars.slice(7))shootArrow(item.c.holder.position.clone().add(new THREE.Vector3(0,1.25,.2)));lastShot=t;}
+      if(t-lastShot>.55){for(const item of chars.filter(x=>x.spec.troopType==='Archers'&&!x.spec.hero))shootArrow(item.c.holder.position.clone().add(new THREE.Vector3(0,1.25,.2)));lastShot=t;}
       for(let i=arrows.length-1;i>=0;i--){const a=arrows[i],p=Math.min(1,(t-a.start)/.8);a.g.position.lerpVectors(a.g.position,new THREE.Vector3(0,1.2,7.3),p*.35);a.g.position.z+=.12;if(p>=1){scene.remove(a.g);arrows.splice(i,1);}}
       if(elapsed>10){mode='victory';setStatus('Victory! The wolf retreats. The heroes raise their weapons over the frontier.');for(const item of chars.filter(x=>x.spec.hero))item.c.playClip(window.__ironAnimNames.cheer||'Cheering',{once:true,restart:true}).catch(()=>{});}
     }
