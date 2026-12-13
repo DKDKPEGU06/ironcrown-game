@@ -106,6 +106,7 @@ async function buildCharacter(lib, spec) {
   const c=await Character.create(lib,{parts:{top:'top_tunic',bottom:'bottom_trousers',boots:'boots_tall',hair:'hair_short'},colors:{shirt:spec.shirt,trousers:spec.trousers,linen:spec.trim,boots:'#3a2d27',belt:'#6b4a30'}});
   c.setHeight(spec.hero?2.0:1.72);
   if(spec.archer)addBow(c); else addGear(c,spec.hero,spec.trim);
+  if(spec.commander){const capeShape=new THREE.Shape();capeShape.moveTo(-.22,.12);capeShape.lineTo(.22,.12);capeShape.lineTo(.43,-.92);capeShape.lineTo(-.43,-.92);capeShape.closePath();const cape=new THREE.Mesh(new THREE.ShapeGeometry(capeShape),new THREE.MeshStandardMaterial({color:0x8e1f2d,roughness:.78,side:THREE.DoubleSide}));cape.position.set(0,1.38,.19);cape.castShadow=true;c.holder.add(cape);}
   c.holder.position.set(...spec.position); c.holder.rotation.y=0;
   return c;
 }
@@ -134,7 +135,7 @@ async function start() {
   try {
     const catalog=await catalogFromFiles(base); lib=new Library(catalog);
     const specs=[
-      {hero:true,shirt:'#7f2633',trousers:'#303744',trim:'#e1bd70',position:[0,0,.7]},
+      {hero:true,commander:true,shirt:'#7f2633',trousers:'#303744',trim:'#e1bd70',position:[0,0,.7]},
       {hero:true,shirt:'#263f65',trousers:'#303744',trim:'#c5a75e',position:[-1.55,0,-.45]},
       {hero:true,shirt:'#31543e',trousers:'#303744',trim:'#c5a75e',position:[1.55,0,-.45]},
       {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-2.2,0,-2.5]},
