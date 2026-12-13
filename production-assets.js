@@ -5,28 +5,38 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { unzipSync } from 'https://cdn.jsdelivr.net/npm/fflate@0.8.2/esm/browser.js';
 
-let archivePromise=null;
+const archivePromises=new Map();
 const gltfLoader=new GLTFLoader();
 const templates=new Map();
 
-export async function loadProductionArchive(url='./assets/ironcrown-assets.icpak'){
-  if(!archivePromise){
-    archivePromise=(async()=>{
-      const response=await fetch(url,{cache:'force-cache'});
-      if(!response.ok)throw new Error('Production asset archive unavailable ('+response.status+').');
+export async function loadProductionArchive(kind='troops'){
+  if(!archivePromises.has(kind)){
+    const task=(async()=>{
+      const response=await fetch('./assets/'+kind+'.icpak',{cache:'force-cache'});
+      if(!response.ok)throw new Error('Production '+kind+' archive unavailable ('+response.status+').');
       const files=unzipSync(new Uint8Array(await response.arrayBuffer()));
       const map=new Map();
       for(const [path,data] of Object.entries(files))if(!path.endsWith('/'))map.set(path.replace(/^\.\//,''),data);
       return map;
-    })().catch(error=>{archivePromise=null;throw error;});
+    })();
+    archivePromises.set(kind,task);
+    task.catch(()=>archivePromises.delete(kind));
   }
-  return archivePromise;
+  return archivePromises.get(kind);
+}
+
+function archiveKind(path){
+  if(path.startsWith('characters/'))return 'champions';
+  if(path.startsWith('troops/'))return 'troops';
+  if(path.startsWith('mounts/'))return 'mounts';
+  if(path.startsWith('environment/'))return 'environment';
+  throw new Error('Unknown production asset category: '+path);
 }
 
 async function loadTemplate(path){
   if(!templates.has(path)){
     const task=(async()=>{
-      const archive=await loadProductionArchive();
+      const archive=await loadProductionArchive(archiveKind(path));
       const bytes=archive.get(path);
       if(!bytes)throw new Error('Missing production model: '+path);
       return new Promise((resolve,reject)=>gltfLoader.parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'',resolve,reject));
@@ -90,4 +100,4 @@ export async function createProductionMount(path,{position=[0,0,0],height=2.6}={
   return createProductionCharacter(path,{height,position,rotationY:Math.PI});
 }
 
-export function clearProductionAssetCache(){archivePromise=null;templates.clear();}
+export function clearProductionAssetCache(){archivePromises.clear();templates.clear();}
