@@ -4,7 +4,7 @@
 Keep licensed source models out of this public source repository while producing a browser build that carries its game assets in one packed archive. The browser unpacks the archive in memory; it does not expose a directory of loose GLB files.
 
 ## Asset archive contract
-The private asset bundle is a ZIP archive named `ironcrown-assets.icpak`. It must contain the following paths (additional files are allowed):
+The private source bundle is a ZIP archive containing smaller category archives: `champions.icpak`, `troops.icpak`, and optionally `mounts.icpak` and `environment.icpak`. This split lets mobile Safari download only the category needed rather than unzipping one huge 1 GB file. The category archives contain these paths:
 
 - `characters/mibu.glb` — unique cavalry commander, rigged and animated
 - `characters/dongkong.glb` — unique infantry commander, rigged and animated
@@ -39,7 +39,7 @@ The workflow `.github/workflows/deploy-production.yml` is manual. Configure thes
 
 Then change **Settings → Pages → Build and deployment → Source** to **GitHub Actions** and run **Actions → Build and deploy production game**.
 
-The workflow downloads the packed archive into the build output, validates that it is a ZIP, and deploys the static game. It does not upload private source files to Git.
+The workflow downloads the private outer ZIP, validates it, extracts only the packed category archives into the Pages build, validates the required champion and troop archives, and deploys the static game. The browser then unpacks one category at a time in memory. It does not upload private editable source files to Git.
 
 ## Current state
-The pipeline contract and manual deployment workflow are prepared. The binary assets have **not** been downloaded, purchased, uploaded or integrated yet. This environment cannot authenticate to itch.io or a private asset vault to retrieve those files, and it cannot create repository Actions secrets. The live build remains the existing prototype until a real licensed archive is supplied to the private URL and the workflow is configured.
+The pipeline contract and manual deployment workflow are prepared. The binary assets have **not** been downloaded, purchased, uploaded or integrated yet. The production GLB loader is now wired into the 3D scene and switches to the realistic model set only when all six required champion/troop models are present; otherwise it keeps the existing prototype fallback. This environment cannot authenticate to itch.io or a private asset vault to retrieve those files, and it cannot create repository Actions secrets. The live build remains the existing prototype until a real licensed archive is supplied to the private URL and the workflow is configured.
