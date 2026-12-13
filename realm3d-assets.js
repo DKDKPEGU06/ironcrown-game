@@ -29,6 +29,8 @@ function makeCastle(scene) {
   addMesh(castle,new THREE.BoxGeometry(.12,2.1,.14),gold,[0,7.1,-14]);
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.62),material(0x9b2938,.7));
   flag.position.set(.58,7.05,-14);castle.add(flag);
+  castle.scale.setScalar(.72);
+  castle.position.z=-4.5;
 }
 function makeTree(scene,x,z,s=1) {
   const bark=material(0x65452d),leaf=material(0x315b3e),leaf2=material(0x527849);
