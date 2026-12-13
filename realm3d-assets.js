@@ -42,6 +42,40 @@ function makeTree(scene,x,z,s=1) {
   for(let j=0;j<4;j++)addMesh(scene,new THREE.IcosahedronGeometry((.8-j*.1)*s,1),leaves[j%3],[x,(1.45+j*.45)*s,z],[1,.95,1]);
   for(let j=0;j<3;j++){const b=addMesh(scene,new THREE.ConeGeometry(.35*s,.8*s,7),leaves[1],[x+(j-1)*.55*s,1.45*s,z]);b.rotation.z=(j-1)*.45;}
 }
+function makeWarhorse(scene){
+  const root=new THREE.Group();scene.add(root);root.position.set(0,0,1.55);root.scale.setScalar(1.08);
+  const coat=material(0x5b3828,.82),coatLight=material(0x80543a,.8),dark=material(0x292522),steel=material(0x9ba6a7,.32,.68),gold=material(0xc8a45c,.32,.58),cloth=material(0x762638,.82);
+  const body=new THREE.Group();root.add(body);
+  addMesh(body,new THREE.SphereGeometry(1,20,14),coat,[0,1.48,0],[.72,.82,1.28]);
+  addMesh(body,new THREE.SphereGeometry(.52,16,12),coatLight,[0,1.72,.82],[.55,.72,.72]);
+  const neck=addMesh(body,new THREE.CylinderGeometry(.32,.48,1.25,12),coatLight,[0,2.05,.9]);neck.rotation.x=-.55;
+  addMesh(body,new THREE.SphereGeometry(.32,16,12),coatLight,[0,2.62,1.38],[.34,.36,.52]);
+  addMesh(body,new THREE.SphereGeometry(.22,14,10),dark,[0,2.48,1.77],[.28,.2,.34]);
+  for(const x of [-.2,.2]){
+    addMesh(body,new THREE.SphereGeometry(.045,8,6),dark,[x,2.69,1.72]);
+    const ear=addMesh(body,new THREE.ConeGeometry(.11,.42,7),coat,[x,2.95,1.32]);ear.rotation.z=x*.7;
+  }
+  const mane=material(0x25272a,.95);
+  for(let i=0;i<7;i++){const tuft=addMesh(body,new THREE.ConeGeometry(.13,.55,7),mane,[0,2.65-i*.16,1.1+i*.18]);tuft.rotation.x=.35;}
+  const tail=new THREE.Group();tail.position.set(0,1.85,-1.12);body.add(tail);
+  const tailMesh=addMesh(tail,new THREE.ConeGeometry(.2,.95,8),mane,[0,-.1,-.45]);tailMesh.rotation.x=Math.PI;
+  const legs=[];
+  for(const x of [-.48,.48])for(const z of [-.78,.78]){
+    const leg=new THREE.Group();leg.position.set(x,1.28,z);body.add(leg);
+    addMesh(leg,new THREE.CylinderGeometry(.14,.105,.78,9),coat,[0,-.32,0]);
+    addMesh(leg,new THREE.CylinderGeometry(.09,.11,.62,9),coatLight,[0,-.95,.04]);
+    addMesh(leg,new THREE.BoxGeometry(.2,.2,.34),dark,[0,-1.28,.1]);
+    legs.push(leg);
+  }
+  // Saddle, blanket, reins and restrained metal barding make the mount read as the commander's warhorse.
+  addMesh(body,new THREE.BoxGeometry(.94,.18,1.05),cloth,[0,2.16,-.02]);
+  addMesh(body,new THREE.BoxGeometry(.78,.12,.72),dark,[0,2.28,-.02]);
+  addMesh(body,new THREE.BoxGeometry(.92,.58,.12),steel,[0,1.8,.72]);
+  addMesh(body,new THREE.BoxGeometry(.92,.58,.12),steel,[0,1.8,-.72]);
+  addMesh(body,new THREE.BoxGeometry(.14,.18,.12),gold,[0,2.4,.08]);
+  const reins=addMesh(body,new THREE.CylinderGeometry(.025,.025,1.0,6),dark,[0,2.15,.95]);reins.rotation.x=-.7;
+  root.userData={legs,tail,body};return root;
+}
 function makeWolf(scene) {
   const wolf=new THREE.Group(); scene.add(wolf);
   const fur=material(0x626d70,.9), furLight=material(0x879092,.92), dark=material(0x343c40), eye=material(0xe5b85e,.35), black=material(0x171b1d);
@@ -134,28 +168,29 @@ async function start() {
   makeCastle(scene);
   for(let i=0;i<16;i++){makeTree(scene,-13+(i%4)*2.1,-5+Math.floor(i/4)*5,.8+(i%3)*.12);makeTree(scene,8+(i%4)*1.8,-8+Math.floor(i/4)*5,.9);}
   for(let i=0;i<8;i++)addMesh(scene,new THREE.SphereGeometry(.5,8,6),material(0x818a78),[-10+(i%4)*5,.2,5+Math.floor(i/4)*3],[1,.4,.8]);
-  const wolf=makeWolf(scene);
+  const wolf=makeWolf(scene);const warhorse=makeWarhorse(scene);
   let lib,chars=[],arrows=[],huntStart=0,mode='idle',last=performance.now(),raf=0,drag=false,lastX=0,lastY=0,targetZ=-1;
   const base=ASSET_BASE;
   try {
     const catalog=await catalogFromFiles(base); lib=new Library(catalog);
     const specs=[
-      {hero:true,commander:true,shirt:'#7f2633',trousers:'#303744',trim:'#e1bd70',position:[0,0,.7]},
-      {hero:true,shirt:'#263f65',trousers:'#303744',trim:'#c5a75e',position:[-1.55,0,-.45]},
-      {hero:true,shirt:'#31543e',trousers:'#303744',trim:'#c5a75e',position:[1.55,0,-.45]},
-      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-2.2,0,-2.5]},
-      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-1.1,0,-2.1]},
-      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[0,0,-2.45]},
-      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[1.1,0,-2.1]},
-      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[-1.8,0,-4.7]},
-      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[0,0,-4.9]},
-      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[1.8,0,-4.7]}
+      {hero:true,commander:true,shirt:'#7f2633',trousers:'#303744',trim:'#e1bd70',position:[0,1.85,1.55]},
+      {hero:true,shirt:'#263f65',trousers:'#303744',trim:'#c5a75e',position:[-1.85,0,-.75]},
+      {hero:true,shirt:'#31543e',trousers:'#303744',trim:'#c5a75e',position:[1.85,0,-.75]},
+      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-3,0,-3.0]},
+      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[-1.5,0,-3.25]},
+      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[0,0,-3.35]},
+      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[1.5,0,-3.25]},
+      {shirt:'#8d3540',trousers:'#333a45',trim:'#b7bdc3',position:[3,0,-3.0]},
+      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[-2.1,0,-6.0]},
+      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[0,0,-6.25]},
+      {shirt:'#315a83',trousers:'#303744',trim:'#d4c18c',archer:true,position:[2.1,0,-6.0]}
     ];
     for(const spec of specs){const c=await buildCharacter(lib,spec);scene.add(c.holder);chars.push({c,spec,home:c.holder.position.clone()});}
     const clips=await lib.clips();const names=[...clips.keys()];
     const find=(re)=>names.find(n=>re.test(n));
     const walk=find(/walk|jog/i)||'Walking_A', run=find(/run|sprint/i), melee=find(/sword|slash|melee|attack/i), ranged=find(/bow|archer|ranged|shoot/i), cheer=find(/cheer|victory|celebrat/i);
-    for(const item of chars) await item.c.playClip(walk,{speed:1});
+    for(const item of chars) await item.c.playClip(item.spec.commander?(find(/idle|stand/i)||walk):walk,{speed:1});
     window.__ironAnimNames={walk,run,melee,ranged,cheer};
     host.dataset.assets='loaded';
   } catch(e) {
@@ -175,13 +210,14 @@ async function start() {
   function tick(now){if(!document.getElementById('realm3d-stage')){renderer.dispose();for(const x of chars)x.c.dispose();return;}
     raf=requestAnimationFrame(tick);const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
     for(let i=0;i<chars.length;i++){const item=chars[i];item.c.update(dt);
-      if(mode==='march'){const p=Math.min(1,(t-huntStart)/6);item.c.holder.position.z=item.home.z+p*(i<3?3.0:2.0);item.c.holder.position.x=item.home.x+Math.sin(t*5+i)*.035;}
-      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(i<3?3.0:2.0);item.c.holder.rotation.y=Math.sin(t*7+i)*.12;}
-      else if(mode==='victory'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);}
+      if(mode==='march'){const p=Math.min(1,(t-huntStart)/6);item.c.holder.position.z=item.home.z+p*(i<3?3.0:2.0);if(i===0)warhorse.position.z=1.55+p*3.0;item.c.holder.position.x=item.home.x+Math.sin(t*5+i)*.035;}
+      else if(mode==='fight'){item.c.holder.position.z=item.home.z+(i<3?3.0:2.0);if(i===0)warhorse.position.z=4.55;item.c.holder.rotation.y=Math.sin(t*7+i)*.12;}
+      else if(mode==='victory'){item.c.holder.position.z=item.home.z+(i<3?5.0:4.0);if(i===0)warhorse.position.z=6.55;}
     }
     const elapsed=t-huntStart;
     if(mode==='march'&&elapsed>6){mode='fight';setStatus('The wolf attacks! Infantry engage while archers release volleys.');for(let i=0;i<chars.length;i++){const item=chars[i];const clip=i>=7?window.__ironAnimNames.ranged:window.__ironAnimNames.melee;item.c.playClip(clip||'Hit_A',{once:true,restart:true}).catch(()=>{});}}
     if(mode==='fight'){
+      warhorse.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*8+i*Math.PI)*.18);warhorse.userData.tail.rotation.x=Math.sin(t*3)*.12;
       wolf.position.z=8.4-(elapsed>7?Math.min(1.1,(elapsed-7)*.6):0);
       wolf.rotation.x=Math.sin(t*8)*.06;wolf.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*9+i*Math.PI)*.24);
       wolf.userData.tail.rotation.x=-.9+Math.sin(t*4)*.16;
@@ -190,7 +226,7 @@ async function start() {
       if(elapsed>10){mode='victory';setStatus('Victory! The wolf retreats. The heroes raise their weapons over the frontier.');for(const item of chars.slice(0,3))item.c.playClip(window.__ironAnimNames.cheer||'Cheering',{once:true,restart:true}).catch(()=>{});}
     }
     if(mode==='victory'&&elapsed>14){mode='idle';setStatus('Mission demonstration complete. Tap Play monster hunt to replay.');}
-    if(mode==='idle'){wolf.position.x=Math.sin(t*.7)*.22;wolf.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*1.8+i)*.025);}
+    if(mode==='idle'){warhorse.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*1.5+i*Math.PI)*.025);warhorse.userData.tail.rotation.x=Math.sin(t*1.2)*.08;wolf.position.x=Math.sin(t*.7)*.22;wolf.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*1.8+i)*.025);}
     renderer.render(scene,camera);
   }
   setView('reset');last=performance.now();raf=requestAnimationFrame(tick);
