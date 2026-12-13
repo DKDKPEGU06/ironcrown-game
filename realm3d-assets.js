@@ -202,7 +202,7 @@ async function start() {
   function setStatus(s){const n=document.getElementById('hunt-status');if(n)n.textContent=s;}
   function setView(v){if(v==='castle'){camera.position.set(7,8,3);camera.lookAt(-1.5,2,-10)}else if(v==='battle'){camera.position.set(0,13,25);camera.lookAt(0,1.2,3.2)}else{camera.position.set(0,12,24);camera.lookAt(0,1.2,-.2)}}
   document.querySelectorAll('[data-3d-view]').forEach(b=>b.onclick=()=>setView(b.dataset['3dView']==='reset'?'reset':b.dataset['3dView']));
-  document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('The royal host marches from Ironcrown. Three commanders lead the infantry; archers follow.');});
+  document.querySelector('[data-3d-hunt]')?.addEventListener('click',()=>{mode='march';huntStart=performance.now()/1000;targetZ=2;setStatus('Three mounted heroes lead each corps: cavalry, infantry and archers. Their formations follow behind.');});
   renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;});
   window.addEventListener('pointerup',()=>drag=false);
   window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;camera.position.x=THREE.MathUtils.clamp(camera.position.x-dx*.018,-18,18);camera.position.y=THREE.MathUtils.clamp(camera.position.y-dy*.014,3,15);camera.lookAt(0,1,1.8);});
@@ -225,7 +225,7 @@ async function start() {
       wolf.userData.tail.rotation.x=-.9+Math.sin(t*4)*.16;
       if(t-lastShot>.55){for(const item of chars.slice(7))shootArrow(item.c.holder.position.clone().add(new THREE.Vector3(0,1.25,.2)));lastShot=t;}
       for(let i=arrows.length-1;i>=0;i--){const a=arrows[i],p=Math.min(1,(t-a.start)/.8);a.g.position.lerpVectors(a.g.position,new THREE.Vector3(0,1.2,7.3),p*.35);a.g.position.z+=.12;if(p>=1){scene.remove(a.g);arrows.splice(i,1);}}
-      if(elapsed>10){mode='victory';setStatus('Victory! The wolf retreats. The heroes raise their weapons over the frontier.');for(const item of chars.slice(0,3))item.c.playClip(window.__ironAnimNames.cheer||'Cheering',{once:true,restart:true}).catch(()=>{});}
+      if(elapsed>10){mode='victory';setStatus('Victory! The wolf retreats. The heroes raise their weapons over the frontier.');for(const item of chars.filter(x=>x.spec.hero))item.c.playClip(window.__ironAnimNames.cheer||'Cheering',{once:true,restart:true}).catch(()=>{});}
     }
     if(mode==='victory'&&elapsed>14){mode='idle';setStatus('Mission demonstration complete. Tap Play monster hunt to replay.');}
     if(mode==='idle'){for(const mount of mounts){mount.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*1.5+i*Math.PI)*.025);mount.userData.tail.rotation.x=Math.sin(t*1.2)*.08;}wolf.position.x=Math.sin(t*.7)*.22;wolf.userData.legs.forEach((leg,i)=>leg.rotation.x=Math.sin(t*1.8+i)*.025);}
