@@ -17,24 +17,93 @@ function addMesh(parent, geometry, mat, pos, scale) {
 }
 function makeCastle(scene) {
   const castle=new THREE.Group();scene.add(castle);
-  const stone=material(0x78827d),ash=material(0xaab0a4),roof=material(0x344650,.7),dark=material(0x29332f),gold=material(0xc9a75f,.35,.6);
-  addMesh(castle,new THREE.BoxGeometry(10,.55,6),dark,[0,.28,-12]);
-  addMesh(castle,new THREE.BoxGeometry(9.5,3.2,5.5),stone,[0,1.9,-12]);
-  addMesh(castle,new THREE.BoxGeometry(9.8,.28,5.8),ash,[0,3.55,-12]);
-  for(const x of [-4,4])for(const z of [-14.2,-9.8]){
-    addMesh(castle,new THREE.BoxGeometry(1.8,5.2,1.8),ash,[x,2.8,z]);
-    addMesh(castle,new THREE.CylinderGeometry(.95,1.08,.8,8),stone,[x,5.4,z]);
-    addMesh(castle,new THREE.ConeGeometry(1.2,2,8),roof,[x,6.75,z]);
-    for(let k=-1;k<=1;k++)addMesh(castle,new THREE.BoxGeometry(.34,.48,.35),ash,[x+k*.55,5.95,z]);
-    addMesh(castle,new THREE.BoxGeometry(.16,.85,.06),dark,[x,2.8,z+.92]);
+  const granite=material(0x343d40,.9),baseStone=material(0x555d59,.88),sandstone=material(0xb99a70,.86),lightStone=material(0xd0b58a,.82),shadowStone=material(0x75624d,.92),roofRed=material(0x8e3540,.62),roofBlue=material(0x286b70,.55),roofDark=material(0x253c43,.6),gold=material(0xd0ad62,.32,.62),iron=material(0x30383b,.38,.72),glass=material(0xf1b75e,.28,.35),bannerMat=new THREE.MeshStandardMaterial({color:0x8c2635,roughness:.8,side:THREE.DoubleSide});
+  const box=(w,h,d,x,y,z,mat)=>addMesh(castle,new THREE.BoxGeometry(w,h,d),mat,[x,y,z]);
+  const cylinder=(r1,r2,h,x,y,z,mat,n=12)=>addMesh(castle,new THREE.CylinderGeometry(r1,r2,h,n),mat,[x,y,z]);
+  const roof=(x,z,r=1.5,h=2.2,mat=roofRed)=>{cylinder(r*.78,r,h*.18,x,6.1,z,lightStone,10);const cap=addMesh(castle,new THREE.ConeGeometry(r,h,10),mat,[x,6.1+h*.58,z]);cap.rotation.y=Math.PI/10;cylinder(.12,.12,.55,x,6.1+h,z,gold,8);};
+  const slit=(x,y,z,front=true)=>{box(.22,.8,.1,x,y,z,iron);box(.095,.55,.035,x,y,z+(front?.065:-.065),glass);box(.34,.1,.18,x,y+.43,z,lightStone);};
+  const crenels=(x0,x1,y,z,step=.62)=>{for(let x=x0;x<=x1;x+=step)box(.34,.55,.48,x,y,z,lightStone);};
+  const tower=(x,z,r=1.28,height=6.7,roofMat=roofRed)=>{
+    cylinder(r*1.2,r*1.2,.45,x,.35,z,granite,12);
+    cylinder(r,r,height,x,height/2+.48,z,sandstone,12);
+    cylinder(r*1.04,r*1.04,.22,x,height+.48,z,lightStone,12);
+    for(let a=0;a<12;a++){const ang=a*Math.PI/6;const merlon=box(.38,.55,.42,x+Math.cos(ang)*(r+.05),height+.82,z+Math.sin(ang)*(r+.05),lightStone);merlon.rotation.y=-ang;}
+    for(let y=2.0;y<height-1;y+=1.65){const win=addMesh(castle,new THREE.BoxGeometry(.22,.72,.07),iron,[x,y,z+r*.96]);box(.09,.5,.025,x,y,z+r*1.0,glass);}
+    roof(x,z,r*1.35,2.3,roofMat);
+    cylinder(.07,.07,.7,x,9.05,z,gold,8);
+    const orb=addMesh(castle,new THREE.SphereGeometry(.14,12,8),gold,[x,9.45,z]);
+  };
+  // Broad stepped plinth, retaining wall courses and a paved forecourt.
+  box(18,.55,12,0,.12,-12,granite);
+  box(17.5,.28,11.5,0,.48,-12,shadowStone);
+  box(16.8,.38,10.8,0,.78,-12,sandstone);
+  for(let x=-7.5;x<=7.5;x+=1.5){box(1.35,.035,9.8,x,1.0,-12,lightStone);}
+  for(let z=-16.5;z<=-7.5;z+=1.5){box(16,.035,1.35,0,1.01,z,lightStone);}
+  // Massive curtain walls with visible stone courses, inset panels and machicolation band.
+  box(15.8,3.8,.85,0,2.8,-17.1,sandstone);
+  box(15.8,.34,1.02,0,4.75,-17.1,lightStone);
+  box(15.8,.25,1.05,0,5.08,-17.1,granite);
+  for(let x=-7.2;x<=7.2;x+=.7)box(.34,.55,.48,x,5.45,-17.1,lightStone);
+  for(let x=-7;x<=7;x+=1.4){box(1.18,.12,.07,x,2.15,-16.64,shadowStone);box(1.18,.12,.07,x,3.55,-16.64,shadowStone);slit(x,3,-16.62);}
+  // Side curtain walls and corner buttresses.
+  for(const side of [-1,1]){
+    box(.8,3.8,9.6,side*8,2.8,-12,sandstone);
+    box(1.02,.34,9.6,side*8,4.75,-12,lightStone);
+    for(let z=-16.2;z<=-8;z+=.72)box(.48,.55,.34,side*8,5.45,z,lightStone);
+    for(let z=-15.5;z<=-8.5;z+=2.2){box(1.12,4.6,.8,side*7.45,2.75,z,baseStone);box(1.24,.2,.9,side*7.45,4.95,z,lightStone);}
   }
-  addMesh(castle,new THREE.BoxGeometry(4.2,2.3,3.1),ash,[0,4.65,-13.4]);
-  addMesh(castle,new THREE.ConeGeometry(2.45,2.3,6),roof,[0,6.95,-13.4]);
-  addMesh(castle,new THREE.BoxGeometry(1.55,2.35,.18),dark,[0,1.2,-9.2]);
-  addMesh(castle,new THREE.BoxGeometry(.14,1.25,.08),gold,[0,1.3,-9.08]);
-  for(const x of [-2.8,-1.4,1.4,2.8])addMesh(castle,new THREE.BoxGeometry(.22,.85,.12),dark,[x,2.45,-9.2]);
-  const pole=addMesh(castle,new THREE.CylinderGeometry(.035,.035,2.2,8),gold,[1.5,7.6,-13.4]);
-  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.72),new THREE.MeshStandardMaterial({color:0x8f2939,side:THREE.DoubleSide}));flag.position.set(2.1,7.75,-13.4);castle.add(flag);
+  // Four monumental round towers anchor the silhouette.
+  tower(-7.7,-16.8,1.38,6.6,roofRed);tower(7.7,-16.8,1.38,6.6,roofBlue);
+  tower(-7.7,-7.2,1.38,6.6,roofBlue);tower(7.7,-7.2,1.38,6.6,roofRed);
+  // Central gatehouse: layered arch, portcullis, carved columns and heraldic sun-crown.
+  box(5.4,4.9,2.1,0,3.0,-16.45,lightStone);
+  box(4.5,4.25,.32,0,2.85,-15.28,shadowStone);
+  box(3.65,3.8,.22,0,2.65,-15.05,granite);
+  const arch=addMesh(castle,new THREE.TorusGeometry(1.78,.22,12,32,Math.PI),lightStone,[0,3.0,-14.88]);arch.rotation.z=Math.PI;
+  box(3.55,1.8,.12,0,1.8,-14.9,granite);
+  for(let x=-1.4;x<=1.4;x+=.35)box(.08,1.8,.18,x,1.8,-14.78,iron);
+  for(const x of [-2.25,2.25]){cylinder(.18,.22,3.3,x,2.9,-15.05,lightStone,12);cylinder(.3,.3,.22,x,4.62,-15.05,gold,12);box(.5,.18,.4,x,4.78,-15.05,granite);}
+  box(5.8,.38,1.7,0,5.65,-16.25,granite);box(5.3,.25,1.55,0,5.96,-16.25,gold);
+  for(let x=-2.3;x<=2.3;x+=.65)box(.34,.62,.52,x,6.35,-16.25,lightStone);
+  // Carved imperial device: sun disc, crown points and crossed mountain lines.
+  const disc=addMesh(castle,new THREE.CylinderGeometry(.72,.72,.16,32),gold,[0,4.3,-14.82]);disc.rotation.x=Math.PI/2;
+  const sunRing=addMesh(castle,new THREE.TorusGeometry(.83,.055,8,32),iron,[0,4.3,-14.69]);sunRing.rotation.x=Math.PI/2;
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;const ray=box(.08,.52,.09,Math.sin(a)*.98,4.3+Math.cos(a)*.98,-14.7,gold);ray.rotation.z=-a;}
+  const crown=addMesh(castle,new THREE.ConeGeometry(.55,.72,5),roofRed,[0,5.18,-14.68]);crown.rotation.y=Math.PI/5;
+  // Inner keep, tiered roofs, arcaded windows and projecting corner turrets.
+  box(8.6,5.4,6.2,0,3.7,-11.3,baseStone);
+  box(8.85,.35,6.45,0,6.45,-11.3,lightStone);
+  for(let x=-3.25;x<=3.25;x+=1.3){slit(x,4.25,-8.15);box(.55,.12,.2,x,2.05,-8.08,shadowStone);}
+  for(let x of [-3.7,3.7])for(let z of [-13.6,-9.0]){box(1.05,6.7,1.05,x,3.8,z,sandstone);box(1.18,.25,1.18,x,7.15,z,gold);roof(x,z,.88,1.6,x<0?roofRed:roofBlue);}
+  box(6.5,.28,4.7,0,6.65,-11.3,gold);
+  roof(0,-11.3,3.9,3.1,roofRed);
+  // Turquoise roof pavilion and gold finials give the keep a distinctive skyline.
+  box(3.8,1.3,3.2,0,7.6,-11.3,sandstone);
+  for(let x of [-1.25,1.25])for(let z of [-12.35,-10.25])cylinder(.12,.12,1.25,x,8.15,z,granite,10);
+  roof(0,-11.3,2.65,2.25,roofBlue);
+  // Banners, visible from the approach and framed by the gate towers.
+  for(const x of [-5.8,5.8]){
+    cylinder(.055,.055,3.4,x,6.65,-16.3,gold,8);
+    const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.35),bannerMat);flag.position.set(x+.48,6.95,-16.28);castle.add(flag);
+    const emblem=addMesh(castle,new THREE.CylinderGeometry(.23,.23,.06,8),gold,[x+.48,7.0,-16.18]);emblem.rotation.x=Math.PI/2;
+  }
+  // Torches and braziers add warm points of light around the entry.
+  for(const x of [-3.3,3.3]){
+    box(.24,1.1,.24,x,1.75,-14.55,granite);
+    cylinder(.22,.22,.16,x,2.35,-14.55,gold,8);
+    const flame=addMesh(castle,new THREE.ConeGeometry(.16,.55,7),material(0xff9a37,.35),[x,2.72,-14.55]);
+    const glow=new THREE.PointLight(0xff9b4b,1.3,5);glow.position.set(x,2.8,-14.4);castle.add(glow);
+  }
+  // Approach stair and paired guardian plinths.
+  for(let i=0;i<5;i++)box(5.2,.22,.48,0,1.05+i*.17,-7.0-i*.48,lightStone);
+  for(const x of [-3.3,3.3]){
+    box(1.1,1.3,1.1,x,1.55,-7.2,granite);
+    const guardian=addMesh(castle,new THREE.SphereGeometry(.45,16,12),gold,[x,2.45,-7.2],[.8,1.25,.72]);
+    addMesh(castle,new THREE.ConeGeometry(.23,.65,7),lightStone,[x,3.0,-7.2]);
+    box(.12,.8,.12,x,2.15,-6.78,iron);
+  }
+  // Decorative stone banding and visible joints stop the walls reading as blank blocks.
+  for(let y of [1.35,2.55,4.15]){box(15.9,.09,.96,0,y,-17.12,shadowStone);box(.95,.09,9.65,-8.02,y,-12,sandstone);box(.95,.09,9.65,8.02,y,-12,sandstone);}
   castle.scale.setScalar(.62);castle.position.set(-1.5,0,-2.5);
 }
 function makeTree(scene,x,z,s=1) {
