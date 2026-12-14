@@ -1,0 +1,52 @@
+name: Validate IRONCROWN champion models
+
+on:
+  push:
+    branches:
+      - development/realistic-3d-rebuild
+    paths:
+      - war-council-test.html
+      - .github/workflows/validate-champion-models.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download licensed GLB models
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/models
+          curl -fL --retry 3 'https://vinish-models.pages.dev/knights/plate-armour-knight.glb' -o /tmp/models/plate-armour-knight.glb
+          curl -fL --retry 3 'https://vinish-models.pages.dev/horses/war-horse.glb' -o /tmp/models/war-horse.glb
+          curl -fL --retry 3 'https://vinish-models.pages.dev/fantasy-heroes/paladin.glb' -o /tmp/models/paladin.glb
+          curl -fL --retry 3 'https://vinish-models.pages.dev/fantasy-heroes/ranger.glb' -o /tmp/models/ranger.glb
+      - name: Validate GLB headers and animation tracks
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, struct, pathlib
+          for p in sorted(pathlib.Path('/tmp/models').glob('*.glb')):
+              b=p.read_bytes()
+              assert b[:4] == b'glTF', f'{p.name}: invalid GLB magic'
+              version, length = struct.unpack_from('<II', b, 4)
+              assert version == 2 and length == len(b), f'{p.name}: invalid GLB header'
+              chunk_len, chunk_type = struct.unpack_from('<II', b, 12)
+              assert chunk_type == 0x4E4F534A, f'{p.name}: missing JSON chunk'
+              doc=json.loads(b[20:20+chunk_len].decode('utf-8').rstrip(' \\0'))
+              animations=[a.get('name','unnamed') for a in doc.get('animations',[])]
+              skins=len(doc.get('skins',[]))
+              assert skins > 0, f'{p.name}: no skin/skeleton'
+              assert animations, f'{p.name}: no animation clips'
+              print(f'{p.name}: {len(b):,} bytes | skins={skins} | animations={animations}')
+          PY
+      - name: Publish validated model bundle for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironcrown-validated-champions
+          path: /tmp/models/*.glb
+          retention-days: 5
