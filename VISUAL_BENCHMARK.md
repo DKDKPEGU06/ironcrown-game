@@ -62,6 +62,39 @@ The 109-second user-provided recording was inspected directly. These observation
 5. Battle: keep troop formations readable at strategic zoom, then use close-up action staging with original VFX.
 6. Do not equate "realistic" with making every surface photorealistic. The Kingshot reference is stylised 3D; the required target is its level of finish, coherent materials, scene density, character quality, animation and presentation.
 
+
+## Direct Evony gameplay reference — user-provided 66-second screen recording
+
+The supplied recording was inspected from beginning to end. It shows the city, general/hero screens and world map. The recording includes a promotional purchase panel at the beginning; this is not a visual feature to reproduce.
+
+### City / home (approximately 00:04–00:32)
+- Isometric three-quarter camera with a dense, carefully tiled city footprint.
+- Buildings use varied silhouettes and believable architectural motifs: dark stone walls, pale stone towers, timber roofs, crenellations, gates, courtyards, paved roads and decorative landscaping.
+- The city has strong environmental colour contrast: cool grey stone, warm roof tiles, saturated green planting, pink flowering trees and water.
+- Buildings occupy a coherent grid/road network and are readable at the default zoom. Selected structures can be highlighted and labelled (example shown: Walls).
+- The HUD is information-dense: resources and player status at the top, event shortcuts down the sides, and contextual navigation. IRONCROWN should learn its hierarchy, but retain a cleaner mobile-first layout and avoid copying Evony's exact iconography or monetisation panels.
+
+### Generals / hero screens (approximately 00:36–00:53)
+- A general roster screen shows a list of owned characters, rarity stars, troop-governor role and compact combat/stat information.
+- Individual general detail screens show a near full-height character against a softly lit architectural backdrop.
+- Equipment slots frame the character on both sides, with rarity/level and star progression above, and a clear lower action area.
+- Models are stylised-realistic rather than toy-like: believable anatomy, facial features, layered armour, cloth, metallic highlights, detailed weapons and distinct silhouettes.
+- Each general has a different identity and colour palette. The examples shown include mounted/troop-governor, armoured ruler/warrior and noble commander archetypes.
+- IRONCROWN translation: a commander roster plus a dedicated showcase screen for Mibu, Dongkong and Kondar. Keep equipment, skills, stats and progression around the hero without obscuring the model. Use original character design and lore.
+
+### World map / strategic play (approximately 00:56–01:06)
+- The camera moves to a broad terrain view with a large navigable landscape.
+- Terrain includes grasslands, forests, mountain/rock resource nodes, monster camps and settlements.
+- Player and alliance structures are distributed across the landscape. March paths are visible as coloured dotted lines, with unit/target labels and estimated travel time/distance.
+- Large monsters are clearly identifiable from the strategic zoom and visually dominate their local area.
+- IRONCROWN translation: world map with distinct biomes, readable resource nodes, monster camps, player cities, alliance territory, march routes, travel estimates and selectable targets.
+
+### Combined design implications from Kingshot + Evony
+- Both use a clear isometric capital scene, but the environments have different art languages. Kingshot is brighter and more stylised; Evony leans into detailed medieval architecture and a more grounded, mature palette.
+- IRONCROWN should combine Kingshot's lively settlement readability and approachable navigation with Evony's architectural richness, city density, strategic map scale and detailed general presentation.
+- MLBB remains the hero-animation/presentation benchmark: expressive signature poses, high-quality animation, deliberate lighting and effects.
+- These references should not be collapsed into one generic art style. City, hero showcase, world map and battlefield need distinct camera and UI modes while sharing one coherent northern-imperial art direction.
+
 ## Original IRONCROWN art direction
 - Northern imperial fantasy: cold granite, weathered sandstone, dark timber, forged iron, deep crimson, glacier teal, muted navy and restrained antique gold.
 - Original sun–mountain–wolf–crown heraldry.
