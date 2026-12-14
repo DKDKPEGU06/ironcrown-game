@@ -40,3 +40,30 @@ Do not replace the prototype fallback or label the game production-ready until t
 ## Attribution drafts
 
 Use the exact model-specific attribution supplied in each downloaded GLB/ZIP's metadata or CREDITS file. The creator's example format is: `"Model name" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0`. For CC0 assets, retain the source and licence record even when attribution is not required.
+
+## Cavalry mount candidate — free and animated
+
+Source: [Vinish.dev Horses](https://vinish.dev/free-3d-models/horses)
+Licence stated by the creator: CC BY 4.0. Twelve rigged horse GLBs are listed at 75,905–129,536 triangles and 3.3–5.6 MB each. Every horse includes Idle, Walk, Trot, Gallop, Graze and Rear clips. The creator documents a full horse skeleton and confirms a rider can be attached to the Chest or Spine bone.
+
+**Preferred Mibu mount:** War Horse — 116,487 triangles, 4.4 MB, grey armoured horse with steel face plate, neck plates, breastplate and high war saddle. This is a much closer cavalry fit than the previous static mounted display model. The Bay Horse (103,646 triangles, 4.4 MB) is a secondary option if the armoured mount proves too visually heavy.
+
+The horse is not a complete mounted champion by itself. A rider model must be fitted to the saddle, with seat/hand/foot alignment, reins and weapon attachment checked in all locomotion clips. The hero's legs and pelvis may need a dedicated riding pose/retargeting pass; simply parenting a standing humanoid to the horse will not be accepted as finished.
+
+## Additional fortress/world source
+
+Source: [Vinish.dev Fantasy Game Worlds](https://vinish.dev/free-3d-models/fantasy-game-worlds)
+Licence stated by the creator: CC BY 4.0. The collection describes full GLB scenes and separately downloadable major pieces at real scale. The currently indexed example is Jungle Ruins Lost City, which is not the correct northern-medieval visual direction; use the collection to inspect castle/village assets rather than adopting that jungle scene.
+
+Source: [Mint Medieval and Historic Buildings](https://mint.gg/free-3d-models/collection/medieval-and-historic-buildings)
+The collection states CC0 and lists 220 GLB models with embedded PBR materials, spanning realistic, stylised and low-poly styles. Individual model inspection remains mandatory: collection membership alone does not qualify an asset for IRONCROWN.
+
+## Revised free-first acquisition order
+
+1. Inspect and download the Vinish Paladin, Ranger and War Horse GLBs, plus a knight variant suitable for Mibu's rider.
+2. Inspect individual medieval fortress pieces from Mint and Vinish; select only models with sufficient geometry/material quality for the benchmark.
+3. Test the actual GLBs in a separate asset-inspection scene before replacing any live game scene.
+4. Build the Mibu rider/horse attachment and verify Idle, Walk, Trot, Gallop and Rear transitions.
+5. Only after the core hero and environment assets pass inspection, assemble the in-game scene and tune mobile LODs/performance.
+
+**Important:** These are newly verified candidate listings, not files already acquired. No binary asset has yet been imported or validated in the IRONCROWN runtime.
