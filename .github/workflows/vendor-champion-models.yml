@@ -1,0 +1,44 @@
+name: Vendor licensed champion models
+on:
+  push:
+    branches:
+      - development/realistic-3d-rebuild
+    paths:
+      - '.github/workflows/vendor-champion-models.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vendor-models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development/realistic-3d-rebuild
+          persist-credentials: true
+      - name: Download licensed GLB models
+        run: |
+          set -euo pipefail
+          mkdir -p assets/champions
+          curl -fL --retry 3 'https://vinish-models.pages.dev/knights/plate-armour-knight.glb' -o assets/champions/plate-armour-knight.glb
+          curl -fL --retry 3 'https://vinish-models.pages.dev/horses/war-horse.glb' -o assets/champions/war-horse.glb
+          curl -fL --retry 3 'https://vinish-models.pages.dev/fantasy-heroes/paladin.glb' -o assets/champions/paladin.glb
+          curl -fL --retry 3 'https://vinish-models.pages.dev/fantasy-heroes/ranger.glb' -o assets/champions/ranger.glb
+          python3 - <<'PY'
+          import pathlib, struct
+          for p in pathlib.Path('assets/champions').glob('*.glb'):
+              b=p.read_bytes()
+              assert len(b)>100_000 and b[:4]==b'glTF' and struct.unpack('<I',b[4:8])[0]==2, f'Invalid GLB: {p}'
+              print(f'{p}: {len(b):,} bytes, GLB v2')
+          PY
+      - name: Commit models to development branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/champions/*.glb
+          if git diff --cached --quiet; then
+            echo 'No model changes to commit'
+          else
+            git commit -m 'Vendor licensed champion GLB assets for same-origin loading'
+            git push origin HEAD:development/realistic-3d-rebuild
+          fi
