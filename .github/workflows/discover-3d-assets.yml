@@ -1,0 +1,50 @@
+name: Discover and acquire IRONCROWN 3D assets
+
+on:
+  push:
+    branches:
+      - development/realistic-3d-rebuild
+    paths:
+      - .github/workflows/discover-3d-assets.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect public model catalogue and resolve direct downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/catalogue
+          for entry in "heroes https://vinish.dev/free-3d-models/fantasy-heroes" "horses https://vinish.dev/free-3d-models/horses" "knights https://vinish.dev/free-3d-models/knights"; do
+            name="${entry%% *}"
+            url="${entry#* }"
+            echo "===== $name ====="
+            curl -fsSL --retry 3 --user-agent "Mozilla/5.0 IRONCROWN-asset-pipeline/1.0" "$url" -o "/tmp/catalogue/$name.html"
+            python - "$name" "/tmp/catalogue/$name.html" <<'PY'
+          import re,sys,html
+          from pathlib import Path
+          name,path=sys.argv[1:]
+          s=Path(path).read_text(errors="replace")
+          print("HTML_BYTES",len(s))
+          for term in (["Paladin","Ranger"] if name=="heroes" else ["War Horse"] if name=="horses" else ["Knight Commander","Plate Armour Knight"]):
+              i=s.lower().find(term.lower())
+              print("MODEL",term,"FOUND",i>=0)
+              if i>=0: print("CONTEXT",html.unescape(s[max(0,i-1800):i+2600]).replace("\\n"," ")[:4400])
+          urls=sorted(set(html.unescape(x) for x in re.findall(r'https?[^"\\s<>\\]+',s) if "models.vinish.dev" in x))
+          print("DIRECT_MODEL_URLS",len(urls))
+          for u in urls: print("MODEL_URL",u)
+          for u in sorted(set(re.findall(r'href=["\\']([^"\\']+)["\\']',s))):
+              if any(k in u.lower() for k in ("download","model","glb","zip")): print("LINK",html.unescape(u))
+          PY
+          done
+      - name: Preserve catalogue responses for asset integration
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironcrown-model-catalogue
+          path: /tmp/catalogue/*.html
+          retention-days: 3
