@@ -16,10 +16,10 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const urls={
- mibuRider:'https://vinish-models.pages.dev/knights/plate-armour-knight.glb',
- mibuHorse:'https://vinish-models.pages.dev/horses/war-horse.glb',
- dongkong:'https://vinish-models.pages.dev/fantasy-heroes/paladin.glb',
- kondar:'https://vinish-models.pages.dev/fantasy-heroes/ranger.glb'
+ mibuRider:'./assets/champions/plate-armour-knight.glb',
+ mibuHorse:'./assets/champions/war-horse.glb',
+ dongkong:'./assets/champions/paladin.glb',
+ kondar:'./assets/champions/ranger.glb'
 };
 const loader=new GLTFLoader();
 function bounds(o){o.updateMatrixWorld(true);return new THREE.Box3().setFromObject(o)}
