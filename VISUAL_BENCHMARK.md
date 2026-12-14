@@ -21,6 +21,47 @@ This document defines the visual bar for the next rebuild. It is an original nor
 - Hero presentation should use deliberate camera framing, strong lighting, readable poses and polished animation transitions.
 - Translate this into IRONCROWN: distinct character showcases for Mibu, Dongkong and Kondar; original lore, armour, weapons, idle loops, movement and signature abilities.
 
+
+## Direct Kingshot mobile gameplay reference — user-provided screen recording
+
+The 109-second user-provided recording was inspected directly. These observations are source-derived and should guide the next scene work.
+
+### City / home view (approximately 00:00–00:07 and 01:22–01:29)
+- The camera is a high three-quarter isometric view, not a low-angle castle showcase.
+- The settlement fills the play area. Buildings have varied footprints, roof shapes, materials, trim and clear silhouettes; they sit on landscaped green ground with winding pale roads.
+- Walls and gates divide districts. Buildings are placed with deliberate spacing and visible paths.
+- Small troops, workers and environmental props provide scale and activity. Buildings have readable labels and level markers in the management view.
+- The interface overlays a compact resource/status header and a dense but organised vertical action rail. Bottom navigation remains fixed and thumb-accessible.
+- The scene uses a bright, saturated palette, strong daylight, soft shadows and clean material separation. It is stylised rather than photorealistic, but the assets are detailed and coherent. This is the important distinction from our current crude low-poly blockout.
+
+### In-city activity / monster encounter (approximately 00:14–01:02)
+- The camera moves closer to the action while retaining the same stylised world language.
+- A large monster is substantially more detailed and visually distinct from tiny troop units; scale hierarchy is deliberate.
+- Troops are grouped into readable formations, move along roads and converge on targets. Movement and effects communicate an actual encounter.
+- Combat uses ground markers, impact flashes, smoke/dust and clear target indicators. The player can understand where forces are moving and what is being attacked.
+- This should inform our battlefield staging, but IRONCROWN needs original creatures, effects, silhouettes and interface.
+
+### Hero presentation (approximately 01:11–01:21)
+- The hero is presented in a dedicated full-height character showcase, separate from the city camera.
+- The character occupies most of the screen; the pose, silhouette, weapon and costume read immediately against a simple cinematic background.
+- Rarity, name, level, troop capacity, upgrade action and Stats / Skills / Gear navigation are clearly organised around the character.
+- The model is stylised, not photorealistic. Its quality comes from designed proportions, detailed costume layers, strong colour blocking, a confident pose and clean presentation—not from raw realism alone.
+- IRONCROWN heroes should have this dedicated showcase treatment and distinct original identity. Mibu, Dongkong and Kondar must not be three generic armour swaps.
+
+### World map / alliance territory (approximately 01:32–01:49)
+- The world map shifts to a more open terrain view with a simplified strategic camera.
+- Resource/monster nodes and alliance structures are placed directly in the landscape and can be selected for contextual information and actions.
+- Alliance cities/structures cluster around a clearly marked territory/banner identity. Player names, levels and alliance marks are legible at the strategic zoom.
+- This establishes a distinct map mode, rather than reusing the city scene or presenting a blank green plane.
+
+### Concrete IRONCROWN translation
+1. Build three separate camera-and-scene modes: isometric capital, hero showcase, strategic world map. Battlefield is a fourth dedicated mode.
+2. Capital: create a dense but readable settlement with multiple districts, varied complete building assets, roads, walls, terrain, vegetation, NPC/troop life and a fixed mobile HUD.
+3. Hero showcase: use a full-height rigged hero model, deliberate key/fill/rim lighting, animated idle pose and dedicated Stats / Skills / Equipment panels.
+4. World map: use terrain with elevation, forests, roads, rivers, resource nodes, monster camps, alliance banners and selectable settlement markers.
+5. Battle: keep troop formations readable at strategic zoom, then use close-up action staging with original VFX.
+6. Do not equate "realistic" with making every surface photorealistic. The Kingshot reference is stylised 3D; the required target is its level of finish, coherent materials, scene density, character quality, animation and presentation.
+
 ## Original IRONCROWN art direction
 - Northern imperial fantasy: cold granite, weathered sandstone, dark timber, forged iron, deep crimson, glacier teal, muted navy and restrained antique gold.
 - Original sun–mountain–wolf–crown heraldry.
