@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>IRONCROWN — War Council Asset Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a1b;color:#eee8d8;font-family:system-ui,-apple-system,sans-serif}.top{padding:22px 18px 14px;background:linear-gradient(120deg,#192b2c,#29372e);border-bottom:1px solid #806d48}.eyebrow{letter-spacing:.2em;color:#c8ad72;font-size:11px;font-weight:700}.top h1{font:700 27px Georgia;margin:6px 0}.top p{margin:0;color:#b8c0b4;font-size:13px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;max-width:1200px;margin:auto}.hero{min-width:0;border:1px solid #776747;border-radius:13px;overflow:hidden;background:linear-gradient(#263a38,#172322 70%);position:relative}.viewport{height:min(62vh,590px);min-height:340px;position:relative;touch-action:none}.viewport canvas{display:block;width:100%;height:100%}.info{padding:12px 13px 15px;border-top:1px solid #5d5139;background:#1b2927}.role{font-size:10px;letter-spacing:.16em;color:#d0b477;text-transform:uppercase}.name{font:700 22px Georgia;margin:4px 0}.desc{font-size:12px;line-height:1.45;color:#b9c3b8;min-height:52px}.state{font-size:11px;color:#d8c28f;padding:8px 12px}.note{max-width:1100px;margin:0 auto 24px;padding:0 16px;color:#aeb9ad;font-size:12px;line-height:1.6}.pill{display:inline-block;border:1px solid #8c7950;border-radius:99px;padding:4px 8px;color:#e5d2a4;font-size:10px;margin-top:8px}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:14px}.viewport{height:64vh;min-height:390px}.top h1{font-size:23px}.desc{min-height:0}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head>
+<body><header class="top"><div class="eyebrow">THE NORTHERN HOST · CHAMPION PREVIEW</div><h1>IRONCROWN — War Council</h1><p>First asset inspection using standalone textured GLB character models. Drag to orbit and pinch to zoom.</p></header>
+<main class="grid">
+<section class="hero"><div class="viewport" id="mibu"></div><div class="info"><div class="role">CAVALRY · THE CRIMSON LANCE</div><div class="name">Mibu</div><div class="desc">Mounted champion asset study. The source is a static mounted knight display model; it is not yet a rigged riding horse for battle animation.</div><span class="pill">Static showcase asset</span></div><div class="state" id="mibu-state">Loading model…</div></section>
+<section class="hero"><div class="viewport" id="dongkong"></div><div class="info"><div class="role">INFANTRY · THE IRON BASTION</div><div class="name">Dongkong</div><div class="desc">Full-armour knight model with embedded textures. This is a visual base for character direction, not yet a custom rigged champion.</div><span class="pill">Static showcase asset</span></div><div class="state" id="dongkong-state">Loading model…</div></section>
+<section class="hero"><div class="viewport" id="kondar"></div><div class="info"><div class="role">ARCHERS · THE GREYWIND</div><div class="name">Kondar</div><div class="desc">Hooded archer model with bow and quiver. Distinctive champion equipment and animations remain a later production pass.</div><span class="pill">Static showcase asset</span></div><div class="state" id="kondar-state">Loading model…</div></section>
+</main><p class="note">Asset test only — not yet merged into the game. Models are sourced from Mint's CC0 1.0 library. Their static poses are shown honestly; no combat animation is claimed. If a model fails to load, the status below its viewport will show the error.</p>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const assets={
+mibu:'https://cdn.mint.gg/owned-artifacts/13a91e1c99f0da5e075ef8aa63c0d9cae849f3077be3b532da4ba31747e50264',
+dongkong:'https://cdn.mint.gg/owned-artifacts/6112a0ec8f5095fe85cdd94469c282a67b5ae6b4703f5e3619d6fa32379f9d1',
+kondar:'https://cdn.mint.gg/owned-artifacts/bc7dabf5d5273aa4b305ed54fa9ca89d88e64e7422abc5f5b81c173da12d34cf'};
+const loader=new GLTFLoader();
+for(const [id,url] of Object.entries(assets)){
+ const host=document.getElementById(id),state=document.getElementById(id+'-state');
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x263a37);scene.fog=new THREE.Fog(0x263a37,12,28);
+ const camera=new THREE.PerspectiveCamera(34,host.clientWidth/host.clientHeight,.1,100);camera.position.set(0,2.1,6.5);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;host.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xdce9ff,0x4b3928,2.0));
+ const key=new THREE.DirectionalLight(0xffe0b2,3.1);key.position.set(-3,7,5);key.castShadow=true;scene.add(key);
+ const rim=new THREE.DirectionalLight(0x7caeb5,2.0);rim.position.set(4,4,-4);scene.add(rim);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(2.5,64),new THREE.MeshStandardMaterial({color:0x3b4940,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-.015;scene.add(floor);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.85,.018,8,80),new THREE.MeshStandardMaterial({color:0xb79a5d,metalness:.55,roughness:.45}));ring.rotation.x=Math.PI/2;ring.position.y=.005;scene.add(ring);
+ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);controls.minDistance=2.4;controls.maxDistance=12;controls.maxPolarAngle=Math.PI*.49;
+ loader.load(url,gltf=>{
+  const model=gltf.scene;scene.add(model);
+  const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+  const targetHeight=id==='mibu'?2.8:2.0;const scale=targetHeight/Math.max(size.y,.001);model.scale.setScalar(scale);model.position.sub(center.multiplyScalar(scale));const scaled=new THREE.Box3().setFromObject(model);model.position.y-=scaled.min.y;
+  controls.target.set(0,targetHeight*.47,0);camera.position.set(targetHeight*.35,targetHeight*.95,targetHeight*3.25);camera.near=.01;camera.far=100;camera.updateProjectionMatrix();controls.update();
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.needsUpdate=true;}}});
+  state.textContent='Loaded · '+gltf.scene.children.length+' model root(s) · '+(gltf.animations.length?'animation clips: '+gltf.animations.length:'static pose');
+ },undefined,e=>{console.error(id,e);state.textContent='Could not load: '+(e?.message||'network or asset error');});
+ const resize=()=>{camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight);};new ResizeObserver(resize).observe(host);
+ function tick(){requestAnimationFrame(tick);controls.update();renderer.render(scene,camera);}tick();
+}
+</script></body></html>
