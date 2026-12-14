@@ -38,7 +38,7 @@ jobs:
           urls=sorted(set(html.unescape(x) for x in re.findall(r'https?[^"\\s<>\\]+',s) if "models.vinish.dev" in x))
           print("DIRECT_MODEL_URLS",len(urls))
           for u in urls: print("MODEL_URL",u)
-          for u in sorted(set(re.findall(r'href=["\\']([^"\\']+)["\\']',s))):
+          for u in sorted(set(re.findall(r"""href=["']([^"']+)["']""",s))):
               if any(k in u.lower() for k in ("download","model","glb","zip")): print("LINK",html.unescape(u))
           PY
           done
